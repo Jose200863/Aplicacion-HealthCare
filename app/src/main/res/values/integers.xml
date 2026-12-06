@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Columnas del listado de cirugías: 1 en teléfono vertical -->
+    <integer name="cirugias_columnas">1</integer>
+</resources>
