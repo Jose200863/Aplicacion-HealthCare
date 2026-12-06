@@ -4,6 +4,10 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
+// Base de datos SQLite de HealthCare (Proyecto 2).
+// 8 tablas: especialidades, medicos, pacientes, citas, medicamentos,
+// examenes, documentos_medicos y cirugias.
+
 class HealthCareDbHelper(context: Context) :
     SQLiteOpenHelper(
         context,
@@ -15,28 +19,99 @@ class HealthCareDbHelper(context: Context) :
     companion object {
         const val DATABASE_NAME = "HealthCarePlus.db"
 
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 5
 
-        const val TABLE_MEDICO = "medico"
+        // Paciente por defecto (la app no tiene login)
+        const val PACIENTE_ID_DEFAULT = 1
 
-        const val COL_MEDICO_ID = "id"
+        // ---------- especialidades ----------
+        const val TABLE_ESPECIALIDAD = "especialidades"
+
+        const val COL_ESPECIALIDAD_ID = "id_especialidad"
+        const val COL_ESPECIALIDAD_NOMBRE = "nombre"
+
+        // ---------- medicos ----------
+        const val TABLE_MEDICO = "medicos"
+
+        const val COL_MEDICO_ID = "id_medico"
         const val COL_MEDICO_NOMBRE = "nombre"
-        const val COL_MEDICO_ESPECIALIDAD = "especialidad"
-        const val COL_MEDICO_DESCRIPCION = "descripcion"
-        const val COL_MEDICO_MODALIDAD = "modalidad"
-        const val COL_MEDICO_PRECIO = "precio"
-        const val COL_MEDICO_EXPERIENCIA = "experiencia"
-        const val COL_MEDICO_FOTO = "foto"
+        const val COL_MEDICO_PRIMER_APELLIDO = "primer_apellido"
+        const val COL_MEDICO_SEGUNDO_APELLIDO = "segundo_apellido"
+        const val COL_MEDICO_ESPECIALIDAD_ID = "id_especialidad"
+        const val COL_MEDICO_EXPERIENCIA = "anios_experiencia"
+        const val COL_MEDICO_CALIFICACION = "calificacion"
 
-        const val TABLE_CITA = "cita"
+        // ---------- pacientes ----------
+        const val TABLE_PACIENTE = "pacientes"
 
-        const val COL_CITA_ID = "id"
-        const val COL_CITA_MEDICO_ID = "medico_id"
-        const val COL_CITA_FECHA = "fecha"
-        const val COL_CITA_HORA = "hora"
+        const val COL_PACIENTE_ID = "id_paciente"
+        const val COL_PACIENTE_CODIGO = "codigo_expediente"
+        const val COL_PACIENTE_NOMBRE = "nombre"
+        const val COL_PACIENTE_PRIMER_APELLIDO = "primer_apellido"
+        const val COL_PACIENTE_SEGUNDO_APELLIDO = "segundo_apellido"
+        const val COL_PACIENTE_TIPO_SANGRE = "tipo_sangre"
+        const val COL_PACIENTE_ALERGIAS = "alergias"
+        const val COL_PACIENTE_CORREO = "correo"
+        const val COL_PACIENTE_TELEFONO = "telefono"
+
+        // ---------- citas ----------
+        const val TABLE_CITA = "citas"
+
+        const val COL_CITA_ID = "id_cita"
+        const val COL_CITA_PACIENTE_ID = "id_paciente"
+        const val COL_CITA_MEDICO_ID = "id_medico"
+        const val COL_CITA_FECHA_HORA = "fecha_hora"   // yyyy-MM-dd HH:mm
+        const val COL_CITA_MODALIDAD = "modalidad"     // Presencial / Virtual
+        const val COL_CITA_ESTADO = "estado"           // Programada / Completada / Cancelada
         const val COL_CITA_MOTIVO = "motivo"
-        const val COL_CITA_MODALIDAD = "modalidad"
-        const val COL_CITA_NOTAS = "notas"
+
+        // ---------- medicamentos ----------
+        const val TABLE_MEDICAMENTO = "medicamentos"
+
+        const val COL_MEDICAMENTO_ID = "id_medicamento"
+        const val COL_MEDICAMENTO_PACIENTE_ID = "id_paciente"
+        const val COL_MEDICAMENTO_NOMBRE = "nombre"
+        const val COL_MEDICAMENTO_DOSIS = "dosis"
+        const val COL_MEDICAMENTO_HORA_TOMA = "hora_proxima_toma"  // HH:mm
+        const val COL_MEDICAMENTO_ACTIVO = "activo"                // 1 = activo, 0 = no
+
+        // ---------- examenes ----------
+        const val TABLE_EXAMEN = "examenes"
+
+        const val COL_EXAMEN_ID = "id_examen"
+        const val COL_EXAMEN_PACIENTE_ID = "id_paciente"
+        const val COL_EXAMEN_NOMBRE = "nombre"
+        const val COL_EXAMEN_RESULTADO = "resultado"
+        const val COL_EXAMEN_ES_NUEVO = "es_nuevo"                 // 1 = nuevo, 0 = visto
+        const val COL_EXAMEN_FECHA = "fecha"                       // yyyy-MM-dd HH:mm
+
+        // ---------- documentos_medicos ----------
+        const val TABLE_DOCUMENTO = "documentos_medicos"
+
+        const val COL_DOCUMENTO_ID = "id_documento"
+        const val COL_DOCUMENTO_PACIENTE_ID = "id_paciente"
+        const val COL_DOCUMENTO_TITULO = "titulo"
+        const val COL_DOCUMENTO_URL = "url_archivo"
+        const val COL_DOCUMENTO_FECHA_EMISION = "fecha_emision"    // yyyy-MM-dd
+
+        // ---------- cirugias ----------
+        const val TABLE_CIRUGIA = "cirugias"
+
+        const val COL_CIRUGIA_ID = "id_cirugia"
+        const val COL_CIRUGIA_PACIENTE_ID = "id_paciente"
+        const val COL_CIRUGIA_NOMBRE = "nombre"
+        const val COL_CIRUGIA_FECHA = "fecha"                      // yyyy-MM-dd
+        const val COL_CIRUGIA_ETAPAS_TOTALES = "etapas_totales"
+        const val COL_CIRUGIA_ETAPAS_COMPLETADAS = "etapas_completadas"
+        const val COL_CIRUGIA_ESTADO = "estado"
+
+        // Estados válidos de una cirugía (los usan el filtro y el formulario)
+        val ESTADOS_CIRUGIA = listOf(
+            "Programada",
+            "En recuperación",
+            "Completada",
+            "Cancelada"
+        )
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -46,69 +121,257 @@ class HealthCareDbHelper(context: Context) :
 
     override fun onCreate(db: SQLiteDatabase) {
 
+        val createEspecialidades = """
+            CREATE TABLE $TABLE_ESPECIALIDAD (
+                $COL_ESPECIALIDAD_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_ESPECIALIDAD_NOMBRE TEXT NOT NULL UNIQUE
+            )
+        """.trimIndent()
+
+        db.execSQL(createEspecialidades)
+
         val createMedicos = """
             CREATE TABLE $TABLE_MEDICO (
                 $COL_MEDICO_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $COL_MEDICO_NOMBRE TEXT NOT NULL,
-                $COL_MEDICO_ESPECIALIDAD TEXT NOT NULL,
-                $COL_MEDICO_DESCRIPCION TEXT,
-                $COL_MEDICO_MODALIDAD TEXT,
-                $COL_MEDICO_PRECIO REAL,
-                $COL_MEDICO_EXPERIENCIA INTEGER,
-                $COL_MEDICO_FOTO TEXT
+                $COL_MEDICO_PRIMER_APELLIDO TEXT NOT NULL,
+                $COL_MEDICO_SEGUNDO_APELLIDO TEXT,
+                $COL_MEDICO_ESPECIALIDAD_ID INTEGER NOT NULL,
+                $COL_MEDICO_EXPERIENCIA INTEGER NOT NULL DEFAULT 0
+                    CHECK ($COL_MEDICO_EXPERIENCIA >= 0),
+                $COL_MEDICO_CALIFICACION REAL
+                    CHECK ($COL_MEDICO_CALIFICACION BETWEEN 0 AND 5),
+                FOREIGN KEY ($COL_MEDICO_ESPECIALIDAD_ID)
+                REFERENCES $TABLE_ESPECIALIDAD ($COL_ESPECIALIDAD_ID)
             )
         """.trimIndent()
 
         db.execSQL(createMedicos)
 
+        val createPacientes = """
+            CREATE TABLE $TABLE_PACIENTE (
+                $COL_PACIENTE_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_PACIENTE_CODIGO TEXT NOT NULL UNIQUE,
+                $COL_PACIENTE_NOMBRE TEXT NOT NULL,
+                $COL_PACIENTE_PRIMER_APELLIDO TEXT NOT NULL,
+                $COL_PACIENTE_SEGUNDO_APELLIDO TEXT,
+                $COL_PACIENTE_TIPO_SANGRE TEXT
+                    CHECK ($COL_PACIENTE_TIPO_SANGRE IN
+                    ('A+','A-','B+','B-','AB+','AB-','O+','O-')),
+                $COL_PACIENTE_ALERGIAS TEXT,
+                $COL_PACIENTE_CORREO TEXT UNIQUE,
+                $COL_PACIENTE_TELEFONO TEXT
+            )
+        """.trimIndent()
+
+        db.execSQL(createPacientes)
+
         val createCitas = """
             CREATE TABLE $TABLE_CITA (
                 $COL_CITA_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_CITA_PACIENTE_ID INTEGER NOT NULL DEFAULT $PACIENTE_ID_DEFAULT,
                 $COL_CITA_MEDICO_ID INTEGER NOT NULL,
-                $COL_CITA_FECHA TEXT NOT NULL,
-                $COL_CITA_HORA TEXT NOT NULL,
+                $COL_CITA_FECHA_HORA TEXT NOT NULL,
+                $COL_CITA_MODALIDAD TEXT NOT NULL DEFAULT 'Presencial'
+                    CHECK ($COL_CITA_MODALIDAD IN ('Presencial','Virtual')),
+                $COL_CITA_ESTADO TEXT NOT NULL DEFAULT 'Programada'
+                    CHECK ($COL_CITA_ESTADO IN ('Programada','Completada','Cancelada')),
                 $COL_CITA_MOTIVO TEXT NOT NULL,
-                $COL_CITA_MODALIDAD TEXT,
-                $COL_CITA_NOTAS TEXT,
-                FOREIGN KEY ($COL_CITA_MEDICO_ID) 
+                FOREIGN KEY ($COL_CITA_PACIENTE_ID)
+                REFERENCES $TABLE_PACIENTE ($COL_PACIENTE_ID) ON DELETE CASCADE,
+                FOREIGN KEY ($COL_CITA_MEDICO_ID)
                 REFERENCES $TABLE_MEDICO ($COL_MEDICO_ID)
             )
         """.trimIndent()
 
         db.execSQL(createCitas)
 
+        val createMedicamentos = """
+            CREATE TABLE $TABLE_MEDICAMENTO (
+                $COL_MEDICAMENTO_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_MEDICAMENTO_PACIENTE_ID INTEGER NOT NULL DEFAULT $PACIENTE_ID_DEFAULT,
+                $COL_MEDICAMENTO_NOMBRE TEXT NOT NULL,
+                $COL_MEDICAMENTO_DOSIS TEXT NOT NULL,
+                $COL_MEDICAMENTO_HORA_TOMA TEXT,
+                $COL_MEDICAMENTO_ACTIVO INTEGER NOT NULL DEFAULT 1
+                    CHECK ($COL_MEDICAMENTO_ACTIVO IN (0,1)),
+                FOREIGN KEY ($COL_MEDICAMENTO_PACIENTE_ID)
+                REFERENCES $TABLE_PACIENTE ($COL_PACIENTE_ID) ON DELETE CASCADE
+            )
+        """.trimIndent()
+
+        db.execSQL(createMedicamentos)
+
+        val createExamenes = """
+            CREATE TABLE $TABLE_EXAMEN (
+                $COL_EXAMEN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_EXAMEN_PACIENTE_ID INTEGER NOT NULL DEFAULT $PACIENTE_ID_DEFAULT,
+                $COL_EXAMEN_NOMBRE TEXT NOT NULL,
+                $COL_EXAMEN_RESULTADO TEXT,
+                $COL_EXAMEN_ES_NUEVO INTEGER NOT NULL DEFAULT 1
+                    CHECK ($COL_EXAMEN_ES_NUEVO IN (0,1)),
+                $COL_EXAMEN_FECHA TEXT NOT NULL,
+                FOREIGN KEY ($COL_EXAMEN_PACIENTE_ID)
+                REFERENCES $TABLE_PACIENTE ($COL_PACIENTE_ID) ON DELETE CASCADE
+            )
+        """.trimIndent()
+
+        db.execSQL(createExamenes)
+
+        val createDocumentos = """
+            CREATE TABLE $TABLE_DOCUMENTO (
+                $COL_DOCUMENTO_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_DOCUMENTO_PACIENTE_ID INTEGER NOT NULL DEFAULT $PACIENTE_ID_DEFAULT,
+                $COL_DOCUMENTO_TITULO TEXT NOT NULL,
+                $COL_DOCUMENTO_URL TEXT,
+                $COL_DOCUMENTO_FECHA_EMISION TEXT,
+                FOREIGN KEY ($COL_DOCUMENTO_PACIENTE_ID)
+                REFERENCES $TABLE_PACIENTE ($COL_PACIENTE_ID) ON DELETE CASCADE
+            )
+        """.trimIndent()
+
+        db.execSQL(createDocumentos)
+
+        val createCirugias = """
+            CREATE TABLE $TABLE_CIRUGIA (
+                $COL_CIRUGIA_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_CIRUGIA_PACIENTE_ID INTEGER NOT NULL DEFAULT $PACIENTE_ID_DEFAULT,
+                $COL_CIRUGIA_NOMBRE TEXT NOT NULL,
+                $COL_CIRUGIA_FECHA TEXT NOT NULL,
+                $COL_CIRUGIA_ETAPAS_TOTALES INTEGER NOT NULL DEFAULT 1
+                    CHECK ($COL_CIRUGIA_ETAPAS_TOTALES > 0),
+                $COL_CIRUGIA_ETAPAS_COMPLETADAS INTEGER NOT NULL DEFAULT 0
+                    CHECK ($COL_CIRUGIA_ETAPAS_COMPLETADAS >= 0),
+                $COL_CIRUGIA_ESTADO TEXT NOT NULL DEFAULT 'Programada'
+                    CHECK ($COL_CIRUGIA_ESTADO IN
+                    ('Programada','En recuperación','Completada','Cancelada')),
+                CHECK ($COL_CIRUGIA_ETAPAS_COMPLETADAS <= $COL_CIRUGIA_ETAPAS_TOTALES),
+                FOREIGN KEY ($COL_CIRUGIA_PACIENTE_ID)
+                REFERENCES $TABLE_PACIENTE ($COL_PACIENTE_ID) ON DELETE CASCADE
+            )
+        """.trimIndent()
+
+        db.execSQL(createCirugias)
+
         insertarDatosIniciales(db)
     }
 
     private fun insertarDatosIniciales(db: SQLiteDatabase) {
-        val insertMedicos = """
-            INSERT INTO $TABLE_MEDICO ($COL_MEDICO_NOMBRE, $COL_MEDICO_ESPECIALIDAD, $COL_MEDICO_DESCRIPCION, $COL_MEDICO_MODALIDAD, $COL_MEDICO_PRECIO, $COL_MEDICO_EXPERIENCIA, $COL_MEDICO_FOTO) VALUES
-            ('Dra. Elena Rostova', 'Medicina general', 'Especialista en medicina preventiva y salud familiar.', 'Presencial / Virtual', 25000.0, 10, 'doc_elena'),
-            ('Dr. Carlos Mendoza', 'Cardiología', 'Cardiólogo clínico especializado en salud cardiovascular.', 'Presencial', 40000.0, 15, 'doc_carlos'),
-            ('Dr. Mateo Silva', 'Dermatología', 'Experto en dermatología clínica y cuidado integral de la piel.', 'Presencial / Virtual', 35000.0, 8, 'doc_mateo'),
-            ('Dra. Sofía Castro', 'Oftalmología', 'Oftalmóloga especialista en salud visual integral.', 'Presencial', 30000.0, 12, 'doc_oftalmologia'),
-            ('Dra. Lucía Morales', 'Pediatría', 'Atención integral para niños y adolescentes.', 'Presencial', 28000.0, 7, 'doc_pediatria')
-        """.trimIndent()
 
-        db.execSQL(insertMedicos)
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_ESPECIALIDAD ($COL_ESPECIALIDAD_NOMBRE) VALUES
+            ('Medicina general'),
+            ('Cardiología'),
+            ('Dermatología'),
+            ('Oftalmología'),
+            ('Pediatría')
+            """.trimIndent()
+        )
 
-        val insertCitas = """
-            INSERT INTO $TABLE_CITA ($COL_CITA_MEDICO_ID, $COL_CITA_FECHA, $COL_CITA_HORA, $COL_CITA_MOTIVO, $COL_CITA_MODALIDAD, $COL_CITA_NOTAS) VALUES
-            (1, date('now', '+1 day'), '09:00', 'Chequeo general de rutina', 'Presencial', 'Paciente prefiere consulta matutina'),
-            (2, date('now', '+3 days'), '14:30', 'Control de presión arterial', 'Presencial', 'Llevar exámenes recientes')
-        """.trimIndent()
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_MEDICO
+                ($COL_MEDICO_NOMBRE, $COL_MEDICO_PRIMER_APELLIDO, $COL_MEDICO_SEGUNDO_APELLIDO,
+                 $COL_MEDICO_ESPECIALIDAD_ID, $COL_MEDICO_EXPERIENCIA, $COL_MEDICO_CALIFICACION)
+            VALUES
+            ('Elena', 'Rostova', NULL, 1, 10, 4.8),
+            ('Carlos', 'Mendoza', NULL, 2, 15, 4.9),
+            ('Mateo', 'Silva', NULL, 3, 8, 4.6),
+            ('Sofía', 'Castro', NULL, 4, 12, 4.7),
+            ('Lucía', 'Morales', NULL, 5, 7, 4.5)
+            """.trimIndent()
+        )
 
-        db.execSQL(insertCitas)
+        // Paciente id 1
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_PACIENTE
+                ($COL_PACIENTE_ID, $COL_PACIENTE_CODIGO, $COL_PACIENTE_NOMBRE,
+                 $COL_PACIENTE_PRIMER_APELLIDO, $COL_PACIENTE_SEGUNDO_APELLIDO,
+                 $COL_PACIENTE_TIPO_SANGRE, $COL_PACIENTE_ALERGIAS,
+                 $COL_PACIENTE_CORREO, $COL_PACIENTE_TELEFONO)
+            VALUES
+            (1, 'EXP-0001', 'Paciente', 'Demo', NULL, 'O+',
+             'Ninguna conocida', 'paciente@healthcare.com', '8888-8888')
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_CITA
+                ($COL_CITA_PACIENTE_ID, $COL_CITA_MEDICO_ID, $COL_CITA_FECHA_HORA,
+                 $COL_CITA_MODALIDAD, $COL_CITA_ESTADO, $COL_CITA_MOTIVO)
+            VALUES
+            (1, 1, strftime('%Y-%m-%d', 'now', '+1 day') || ' 09:00',
+             'Presencial', 'Programada', 'Chequeo general de rutina'),
+            (1, 2, strftime('%Y-%m-%d', 'now', '+3 days') || ' 14:30',
+             'Presencial', 'Programada', 'Control de presión arterial')
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_MEDICAMENTO
+                ($COL_MEDICAMENTO_PACIENTE_ID, $COL_MEDICAMENTO_NOMBRE, $COL_MEDICAMENTO_DOSIS,
+                 $COL_MEDICAMENTO_HORA_TOMA, $COL_MEDICAMENTO_ACTIVO)
+            VALUES
+            (1, 'Losartán', '50 mg', '08:00', 1),
+            (1, 'Ibuprofeno', '400 mg', '12:00', 1),
+            (1, 'Amoxicilina', '500 mg', '07:00', 0)
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_EXAMEN
+                ($COL_EXAMEN_PACIENTE_ID, $COL_EXAMEN_NOMBRE, $COL_EXAMEN_RESULTADO,
+                 $COL_EXAMEN_ES_NUEVO, $COL_EXAMEN_FECHA)
+            VALUES
+            (1, 'Hemograma completo', 'Valores dentro del rango normal', 1,
+             strftime('%Y-%m-%d', 'now', '-3 days') || ' 08:00'),
+            (1, 'Electrocardiograma', 'Ritmo sinusal normal', 0,
+             strftime('%Y-%m-%d', 'now', '-30 days') || ' 10:30')
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_DOCUMENTO
+                ($COL_DOCUMENTO_PACIENTE_ID, $COL_DOCUMENTO_TITULO, $COL_DOCUMENTO_URL,
+                 $COL_DOCUMENTO_FECHA_EMISION)
+            VALUES
+            (1, 'Receta de Losartán', NULL, date('now', '-30 days')),
+            (1, 'Resultado de hemograma', NULL, date('now', '-3 days'))
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT INTO $TABLE_CIRUGIA
+                ($COL_CIRUGIA_PACIENTE_ID, $COL_CIRUGIA_NOMBRE, $COL_CIRUGIA_FECHA,
+                 $COL_CIRUGIA_ETAPAS_TOTALES, $COL_CIRUGIA_ETAPAS_COMPLETADAS, $COL_CIRUGIA_ESTADO)
+            VALUES
+            (1, 'Angioplastia coronaria', date('now', '+20 days'), 4, 0, 'Programada'),
+            (1, 'Cirugía de cataratas', date('now', '-15 days'), 5, 3, 'En recuperación'),
+            (1, 'Apendicectomía', date('now', '-400 days'), 3, 3, 'Completada'),
+            (1, 'Extirpación de lunar', date('now', '-60 days'), 2, 0, 'Cancelada')
+            """.trimIndent()
+        )
     }
 
+    // Se borran y recrean las tablas (primero las hijas, luego las padres)
     override fun onUpgrade(
         db: SQLiteDatabase,
         oldVersion: Int,
         newVersion: Int
     ) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_CITA")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_MEDICO")
+        listOf(
+            TABLE_CIRUGIA, TABLE_DOCUMENTO, TABLE_EXAMEN, TABLE_MEDICAMENTO,
+            TABLE_CITA, TABLE_MEDICO, TABLE_PACIENTE, TABLE_ESPECIALIDAD,
+            "tomas_medicamento", "cita", "medico"   // nombres de versiones anteriores
+        ).forEach { db.execSQL("DROP TABLE IF EXISTS $it") }
+
         onCreate(db)
     }
 }
-
