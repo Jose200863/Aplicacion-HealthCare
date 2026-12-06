@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings de la navegación principal, "Mi salud" y el módulo de cirugías -->
+<resources>
+
+    <!-- Navegación -->
+    <string name="nav_mi_salud">Mi salud</string>
+
+    <!-- Pestañas de Mi salud -->
+    <string name="salud_tab_cirugias">Cirugías</string>
+    <string name="salud_tab_medicamentos">Medicamentos</string>
+    <string name="salud_tab_examenes">Exámenes</string>
+    <string name="salud_tab_documentos">Documentos</string>
+
+    <!-- Pantallas temporales -->
+    <string name="placeholder_mensaje">Este módulo se integrará en esta sección.</string>
+    <string name="placeholder_abrir_proyecto1">Abrir versión del Proyecto 1</string>
+
+    <!-- Cirugías: listado -->
+    <string name="cirugias_buscar">Buscar cirugía por nombre</string>
+    <string name="cirugias_filtro_todas">Todas</string>
+    <string name="cirugias_agregar">Agregar cirugía</string>
+    <string name="cirugias_editar">Editar cirugía</string>
+    <string name="cirugias_eliminar">Eliminar</string>
+    <string name="cirugias_cancelar">Cancelar</string>
+    <string name="cirugias_volver">Volver</string>
+    <string name="cirugias_etapas">Etapas: %1$d de %2$d</string>
+    <string name="cirugias_progreso_porcentaje">%1$d%%</string>
+    <plurals name="cirugias_cantidad">
+        <item quantity="one">%1$d cirugía</item>
+        <item quantity="other">%1$d cirugías</item>
+    </plurals>
+
+    <!-- Cirugías: estados vacíos -->
+    <string name="cirugias_vacio">Todavía no tienes cirugías registradas. Agrega una para comenzar.</string>
+    <string name="cirugias_sin_resultados">No se encontraron cirugías con esa búsqueda o filtro.</string>
+
+    <!-- Cirugías: eliminar -->
+    <string name="cirugias_eliminar_titulo">Eliminar cirugía</string>
+    <string name="cirugias_eliminar_mensaje">¿Seguro que quieres eliminar \"%1$s\"? Esta acción no se puede deshacer.</string>
+    <string name="cirugias_eliminada">Cirugía eliminada</string>
+
+    <!-- Cirugías: mensajes -->
+    <string name="cirugias_guardada">Cirugía guardada correctamente</string>
+    <string name="cirugias_actualizada">Cirugía actualizada</string>
+    <string name="cirugias_error_cargar">No se pudieron cargar las cirugías</string>
+    <string name="cirugias_error_eliminar">No fue posible eliminar la cirugía</string>
+    <string name="cirugias_error_guardar">No fue posible guardar la cirugía</string>
+    <string name="cirugias_error_revisar">Revisa los campos marcados</string>
+
+    <!-- Cirugías: formulario -->
+    <string name="cirugias_form_titulo_nueva">Nueva cirugía</string>
+    <string name="cirugias_form_titulo_editar">Editar cirugía</string>
+    <string name="cirugias_form_nombre">Nombre de la cirugía</string>
+    <string name="cirugias_form_fecha">Fecha</string>
+    <string name="cirugias_form_totales">Etapas totales</string>
+    <string name="cirugias_form_completadas">Etapas completadas</string>
+    <string name="cirugias_form_estado">Estado</string>
+    <string name="cirugias_form_guardar">Guardar cirugía</string>
+
+    <!-- Cirugías: validaciones -->
+    <string name="cirugias_error_nombre_vacio">Escribe el nombre de la cirugía</string>
+    <string name="cirugias_error_nombre_corto">El nombre debe tener al menos 3 caracteres</string>
+    <string name="cirugias_error_fecha_vacia">Selecciona una fecha</string>
+    <string name="cirugias_error_fecha_futura">Una cirugía completada no puede tener fecha futura</string>
+    <string name="cirugias_error_estado">Selecciona un estado de la lista</string>
+    <string name="cirugias_error_totales_vacio">Escribe las etapas totales</string>
+    <string name="cirugias_error_totales_positivo">Debe ser un número mayor que 0</string>
+    <string name="cirugias_error_completadas_vacio">Escribe las etapas completadas</string>
+    <string name="cirugias_error_completadas_negativo">Debe ser un número válido (0 o más)</string>
+    <string name="cirugias_error_completadas_mayor">No pueden ser más que las etapas totales</string>
+    <string name="cirugias_error_programada">Una cirugía programada debe tener 0 etapas completadas</string>
+    <string name="cirugias_error_recuperacion">En recuperación debe tener al menos 1 etapa completada y menos que el total</string>
+    <string name="cirugias_error_completada">Una cirugía completada debe tener todas las etapas completadas</string>
+
+</resources>
