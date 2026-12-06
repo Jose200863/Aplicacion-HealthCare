@@ -16,4 +16,9 @@
         android:icon="@drawable/ic_calendario"
         android:title="@string/nav_citas" />
 
+    <item
+        android:id="@+id/nav_mi_salud"
+        android:icon="@drawable/ic_mi_salud"
+        android:title="@string/nav_mi_salud" />
+
 </menu>
