@@ -19,7 +19,7 @@ class HealthCareDbHelper(context: Context) :
     companion object {
         const val DATABASE_NAME = "HealthCarePlus.db"
 
-        const val DATABASE_VERSION = 6
+        const val DATABASE_VERSION = 7
 
         // Paciente por defecto (la app no tiene login)
         const val PACIENTE_ID_DEFAULT = 1
@@ -40,6 +40,11 @@ class HealthCareDbHelper(context: Context) :
         const val COL_MEDICO_ESPECIALIDAD_ID = "id_especialidad"
         const val COL_MEDICO_EXPERIENCIA = "anios_experiencia"
         const val COL_MEDICO_CALIFICACION = "calificacion"
+        const val COL_MEDICO_DESCRIPCION = "descripcion"
+        const val COL_MEDICO_MODALIDAD = "modalidad"
+        const val COL_MEDICO_PRECIO = "precio"
+        const val COL_MEDICO_FOTO = "foto"
+        const val COL_MEDICO_RECIENTE = "ultimo_acceso"
 
         // ---------- pacientes ----------
         const val TABLE_PACIENTE = "pacientes"
@@ -263,7 +268,9 @@ class HealthCareDbHelper(context: Context) :
 
         db.execSQL(createCirugias)
 
+        agregarCamposMedicos(db)
         insertarDatosIniciales(db)
+        asignarFotosIniciales(db)
     }
 
     private fun insertarDatosIniciales(db: SQLiteDatabase) {
@@ -376,29 +383,105 @@ class HealthCareDbHelper(context: Context) :
         oldVersion: Int,
         newVersion: Int
     ) {
-        if (oldVersion < 5) {
-            listOf(TABLE_CIRUGIA, TABLE_DOCUMENTO, TABLE_EXAMEN, TABLE_MEDICAMENTO, TABLE_CITA, TABLE_MEDICO, TABLE_PACIENTE, TABLE_ESPECIALIDAD).forEach {
-                db.execSQL("DROP TABLE IF EXISTS $it")
-            }
-            onCreate(db)
-            return
+        check(oldVersion >= 5 && newVersion == 7) {
+            "Version de base de datos no compatible"
         }
-        if (oldVersion < 6) {
-            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_FECHA, "TEXT NOT NULL DEFAULT ''")
-            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_HORA, "TEXT NOT NULL DEFAULT ''")
-            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_NOTAS, "TEXT NOT NULL DEFAULT ''")
-            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_LATITUD, "REAL")
-            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_LONGITUD, "REAL")
-            db.execSQL("UPDATE $TABLE_CITA SET $COL_CITA_FECHA = substr($COL_CITA_FECHA_HORA, 1, 10), $COL_CITA_HORA = substr($COL_CITA_FECHA_HORA, 12, 5) WHERE $COL_CITA_FECHA = ''")
-            return
-        }
-        listOf(
-            TABLE_CIRUGIA, TABLE_DOCUMENTO, TABLE_EXAMEN, TABLE_MEDICAMENTO,
-            TABLE_CITA, TABLE_MEDICO, TABLE_PACIENTE, TABLE_ESPECIALIDAD,
-            "tomas_medicamento", "cita", "medico"   // nombres de versiones anteriores
-        ).forEach { db.execSQL("DROP TABLE IF EXISTS $it") }
 
-        onCreate(db)
+        if (oldVersion < 6) {
+            agregarColumnaSiFalta(
+                db, TABLE_CITA, COL_CITA_FECHA,
+                "TEXT NOT NULL DEFAULT ''"
+            )
+
+            agregarColumnaSiFalta(
+                db, TABLE_CITA, COL_CITA_HORA,
+                "TEXT NOT NULL DEFAULT ''"
+            )
+
+            agregarColumnaSiFalta(
+                db, TABLE_CITA, COL_CITA_NOTAS,
+                "TEXT NOT NULL DEFAULT ''"
+            )
+
+            agregarColumnaSiFalta(
+                db, TABLE_CITA, COL_CITA_LATITUD,
+                "REAL"
+            )
+
+            agregarColumnaSiFalta(
+                db, TABLE_CITA, COL_CITA_LONGITUD,
+                "REAL"
+            )
+
+            db.execSQL(
+                "UPDATE $TABLE_CITA SET " +
+                "$COL_CITA_FECHA = substr($COL_CITA_FECHA_HORA, 1, 10), " +
+                "$COL_CITA_HORA = substr($COL_CITA_FECHA_HORA, 12, 5) " +
+                "WHERE $COL_CITA_FECHA = ''"
+            )
+        }
+
+        if (oldVersion < 7) {
+            agregarCamposMedicos(db)
+            asignarFotosIniciales(db)
+        }
+    }
+
+    private fun agregarCamposMedicos(db: SQLiteDatabase) {
+        agregarColumnaSiFalta(
+            db,
+            TABLE_MEDICO,
+            COL_MEDICO_DESCRIPCION,
+            "TEXT NOT NULL DEFAULT ''"
+        )
+
+        agregarColumnaSiFalta(
+            db,
+            TABLE_MEDICO,
+            COL_MEDICO_MODALIDAD,
+            "TEXT NOT NULL DEFAULT 'Presencial' CHECK (modalidad IN ('Presencial','Virtual','Ambas'))"
+        )
+
+        agregarColumnaSiFalta(
+            db,
+            TABLE_MEDICO,
+            COL_MEDICO_PRECIO,
+            "REAL CHECK (precio >= 0)"
+        )
+
+        agregarColumnaSiFalta(
+            db,
+            TABLE_MEDICO,
+            COL_MEDICO_FOTO,
+            "TEXT NOT NULL DEFAULT ''"
+        )
+
+        agregarColumnaSiFalta(
+            db,
+            TABLE_MEDICO,
+            COL_MEDICO_RECIENTE,
+            "INTEGER NOT NULL DEFAULT 0"
+        )
+    }
+
+    private fun asignarFotosIniciales(db: SQLiteDatabase) {
+        val medicos = listOf(
+            Triple("Elena", "Rostova", "doc_elena"),
+            Triple("Carlos", "Mendoza", "doc_carlos"),
+            Triple("Mateo", "Silva", "doc_mateo"),
+            Triple("Sof\u00eda", "Castro", "doc_oftalmologia"),
+            Triple("Luc\u00eda", "Morales", "doc_pediatria")
+        )
+
+        medicos.forEach { (nombre, apellido, foto) ->
+            db.execSQL(
+                "UPDATE $TABLE_MEDICO SET $COL_MEDICO_FOTO = ? " +
+                "WHERE $COL_MEDICO_NOMBRE = ? " +
+                "AND $COL_MEDICO_PRIMER_APELLIDO = ? " +
+                "AND $COL_MEDICO_FOTO = ''",
+                arrayOf(foto, nombre, apellido)
+            )
+        }
     }
 
     private fun agregarColumnaSiFalta(db: SQLiteDatabase, tabla: String, columna: String, definicion: String) {

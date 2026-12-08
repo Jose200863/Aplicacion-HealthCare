@@ -51,6 +51,10 @@
             android:name=".FormularioCirugiaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+            <activity
+            android:name=".FormularioMedicoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

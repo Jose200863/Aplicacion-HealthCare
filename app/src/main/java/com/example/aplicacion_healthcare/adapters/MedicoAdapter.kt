@@ -1,76 +1,63 @@
 package com.example.aplicacion_healthcare.adapters
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
 import com.example.aplicacion_healthcare.R
 import com.example.aplicacion_healthcare.models.Medico
-
-// Adapter que muestra cada médico con item_medico.xml.
-// Lo usan la lista de médicos y "Atendido recientemente" de Inicio.
+import com.example.aplicacion_healthcare.utils.FotoMedico
 
 class MedicoAdapter(
-    private val context: Context,
-    private var medicos: List<Medico>
-) : BaseAdapter() {
+    private val alSeleccionar: (Medico) -> Unit
+) : ListAdapter<Medico, MedicoAdapter.Fila>(Diferencias) {
 
-    // Guarda las vistas de una fila para no buscarlas cada vez.
-    private class FilaMedico(vista: View) {
-        val ivFoto: ImageView = vista.findViewById(R.id.ivFoto)
-        val tvNombre: TextView = vista.findViewById(R.id.tvNombre)
-        val tvEspecialidad: TextView = vista.findViewById(R.id.tvEspecialidad)
+    class Fila(view: View) : RecyclerView.ViewHolder(view) {
+
+        val foto: ImageView = view.findViewById(R.id.ivFoto)
+        val nombre: TextView = view.findViewById(R.id.tvNombre)
+        val especialidad: TextView = view.findViewById(R.id.tvEspecialidad)
     }
 
-    override fun getCount(): Int = medicos.size
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): Fila {
 
-    override fun getItem(posicion: Int): Medico = medicos[posicion]
+        val vista = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_medico, parent, false)
 
-    override fun getItemId(posicion: Int): Long = medicos[posicion].id.toLong()
+        return Fila(vista)
+    }
 
-    override fun getView(
-        posicion: Int,
-        vistaReciclada: View?,
-        padre: ViewGroup
-    ): View {
+    override fun onBindViewHolder(holder: Fila, position: Int) {
 
-        val vista: View
-        val fila: FilaMedico
+        val medico = getItem(position)
 
-        if (vistaReciclada == null) {
-            vista = LayoutInflater.from(context)
-                .inflate(R.layout.item_medico, padre, false)
-            fila = FilaMedico(vista)
-            vista.tag = fila
-        } else {
-            vista = vistaReciclada
-            fila = vista.tag as FilaMedico
+        holder.nombre.text = medico.nombreCompleto
+        holder.especialidad.text = medico.especialidad
+
+        FotoMedico.mostrar(holder.foto, medico.foto)
+
+        holder.itemView.setOnClickListener {
+            alSeleccionar(medico)
         }
-
-        val medico = medicos[posicion]
-
-        fila.tvNombre.text = medico.nombre
-        fila.tvEspecialidad.text = medico.especialidad
-
-        // La foto se busca en drawable por su nombre (ej. "doc_elena").
-        val idFoto = context.resources.getIdentifier(
-            medico.foto,
-            "drawable",
-            context.packageName
-        )
-        fila.ivFoto.setImageResource(
-            if (idFoto != 0) idFoto else R.drawable.ic_medicos
-        )
-
-        return vista
     }
 
-    // Cambia la lista mostrada (al buscar o filtrar) sin crear otro adapter.
-    fun actualizar(nuevaLista: List<Medico>) {
-        medicos = nuevaLista
-        notifyDataSetChanged()
+    object Diferencias : DiffUtil.ItemCallback<Medico>() {
+
+        override fun areItemsTheSame(
+            oldItem: Medico,
+            newItem: Medico
+        ) = oldItem.id == newItem.id
+
+        override fun areContentsTheSame(
+            oldItem: Medico,
+            newItem: Medico
+        ) = oldItem == newItem
     }
 }

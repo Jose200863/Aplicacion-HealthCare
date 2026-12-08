@@ -21,8 +21,8 @@ class MiSaludFragment : Fragment(R.layout.fragment_mi_salud) {
     private val secciones = listOf(
         Seccion(R.string.salud_tab_cirugias, "salud_cirugias") { CirugiasFragment() },
         Seccion(R.string.salud_tab_medicamentos, "salud_medicamentos") { MedicamentosFragment() },
-        Seccion(R.string.salud_tab_examenes, "salud_examenes") { ExamenesFragment() },
-        Seccion(R.string.salud_tab_documentos, "salud_documentos") { DocumentosFragment() }
+        Seccion(R.string.salud_tab_examenes, "salud_examenes") { SeccionPendienteFragment.nueva("Examenes") },
+        Seccion(R.string.salud_tab_documentos, "salud_documentos") { SeccionPendienteFragment.nueva("Documentos") }
     )
 
     private lateinit var tabs: TabLayout

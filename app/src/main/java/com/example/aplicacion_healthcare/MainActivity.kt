@@ -1,5 +1,7 @@
 package com.example.aplicacion_healthcare
 
+import com.example.aplicacion_healthcare.fragments.InicioFragment
+import com.example.aplicacion_healthcare.fragments.MedicosFragment
 import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback

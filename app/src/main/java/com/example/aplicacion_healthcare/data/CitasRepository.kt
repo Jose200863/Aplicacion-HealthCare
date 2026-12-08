@@ -62,7 +62,25 @@ class CitasRepository(context: Context) {
     }
 
     fun obtenerProxima(): Cita? {
-        return obtenerProximas().firstOrNull()
+        val sql = """
+            $QUERY_BASE
+            WHERE c.id_paciente = ?
+            AND c.estado = 'Programada'
+            AND c.fecha_hora >= strftime('%Y-%m-%d %H:%M','now','localtime')
+            ORDER BY c.fecha_hora ASC, c.id_cita ASC
+            LIMIT 1
+        """.trimIndent()
+
+        return dbHelper.readableDatabase.rawQuery(
+            sql,
+            arrayOf(HealthCareDbHelper.PACIENTE_ID_DEFAULT.toString())
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                cursorACita(cursor)
+            } else {
+                null
+            }
+        }
     }
 
     fun insertar(cita: Cita): Long {
