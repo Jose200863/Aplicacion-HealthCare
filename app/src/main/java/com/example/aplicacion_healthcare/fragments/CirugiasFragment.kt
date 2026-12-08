@@ -24,10 +24,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 
-// Módulo de cirugías (pestaña de "Mi salud").
-// RecyclerView + búsqueda por nombre + filtro por estado (funcionan a la vez),
-// barra de progreso por cirugía, crear, editar y eliminar.
-
 class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
 
     private lateinit var repositorio: CirugiasRepository
@@ -40,10 +36,8 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
     private lateinit var rvCirugias: RecyclerView
     private lateinit var fabAgregar: FloatingActionButton
 
-    // Estado seleccionado en el filtro (null = todos)
     private var estadoFiltro: String? = null
 
-    // Resultado del formulario (crear / editar)
     private val lanzadorFormulario =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
             if (resultado.resultCode == Activity.RESULT_OK) {
@@ -78,16 +72,12 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
         cargarCirugias()
     }
 
-    // --------------------------------------------------
-    // Configuración
-    // --------------------------------------------------
     private fun configurarLista() {
         adapter = CirugiasAdapter(
             alEditar = { abrirFormulario(it.id) },
             alEliminar = { confirmarEliminar(it) }
         )
 
-        // 1 columna en teléfono vertical, 2 en pantallas anchas (integers.xml)
         rvCirugias.layoutManager = GridLayoutManager(
             requireContext(),
             resources.getInteger(R.integer.cirugias_columnas)
@@ -95,7 +85,6 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
         rvCirugias.adapter = adapter
     }
 
-    // Cada vez que cambia el texto se vuelve a consultar SQLite
     private fun configurarBusqueda() {
         etBuscar.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -106,7 +95,6 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
         })
     }
 
-    // Chip "Todas" + un chip por cada estado
     private fun configurarChips() {
         chipsEstado.removeAllViews()
 
@@ -131,9 +119,6 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
         chipsEstado.addView(chip)
     }
 
-    // --------------------------------------------------
-    // Datos
-    // --------------------------------------------------
     private fun cargarCirugias() {
         if (!isAdded) return
 
@@ -155,7 +140,6 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
         }
     }
 
-    // Dos mensajes: no hay registros / la búsqueda o filtro no encontró nada
     private fun actualizarEstadoVacio(vacio: Boolean, hayFiltros: Boolean) {
         rvCirugias.visibility = if (vacio) View.GONE else View.VISIBLE
         tvVacio.visibility = if (vacio) View.VISIBLE else View.GONE
@@ -164,9 +148,6 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
         )
     }
 
-    // --------------------------------------------------
-    // Acciones
-    // --------------------------------------------------
     private fun abrirFormulario(cirugiaId: Int?) {
         val intent = Intent(requireContext(), FormularioCirugiaActivity::class.java)
         if (cirugiaId != null) {
@@ -175,7 +156,6 @@ class CirugiasFragment : Fragment(R.layout.fragment_cirugias) {
         lanzadorFormulario.launch(intent)
     }
 
-    // Confirmación antes de eliminar
     private fun confirmarEliminar(cirugia: Cirugia) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.cirugias_eliminar_titulo)

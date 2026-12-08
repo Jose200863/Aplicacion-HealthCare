@@ -16,10 +16,6 @@ import com.example.aplicacion_healthcare.models.Cirugia
 import com.example.aplicacion_healthcare.utils.FechaUtils
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
-// Adapter del RecyclerView de cirugías.
-// Usa ListAdapter + DiffUtil: con submitList() solo se actualizan
-// las filas que cambiaron.
-
 class CirugiasAdapter(
     private val alEditar: (Cirugia) -> Unit,
     private val alEliminar: (Cirugia) -> Unit
@@ -42,7 +38,6 @@ class CirugiasAdapter(
         holder.enlazar(getItem(position))
     }
 
-    // ViewHolder: guarda las vistas de una fila
     inner class CirugiaViewHolder(vista: View) : RecyclerView.ViewHolder(vista) {
 
         private val tvNombre: TextView = vista.findViewById(R.id.tvCirugiaNombre)
@@ -65,14 +60,12 @@ class CirugiasAdapter(
                 cirugia.etapasTotales
             )
 
-            // Chip de estado con color según el estado
             val color = ContextCompat.getColor(contexto, colorDeEstado(cirugia.estado))
             tvEstado.text = cirugia.estado
             tvEstado.setTextColor(color)
             tvEstado.backgroundTintList =
                 ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 38))
 
-            // Barra de progreso (etapas completadas / etapas totales)
             barra.setIndicatorColor(color)
             barra.setProgressCompat(cirugia.progreso, false)
             tvProgreso.text = contexto.getString(

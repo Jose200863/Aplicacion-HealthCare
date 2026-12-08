@@ -6,24 +6,14 @@ import android.database.Cursor
 import com.example.aplicacion_healthcare.database.HealthCareDbHelper
 import com.example.aplicacion_healthcare.models.Cirugia
 
-// Centraliza las consultas de la tabla cirugias (CRUD completo).
-// Las pantallas llaman a esta clase; nunca escriben SQL directamente.
-
 class CirugiasRepository(context: Context) {
 
-    // Instancia que permite acceder a la base de datos.
     private val dbHelper = HealthCareDbHelper(context)
 
-    // --------------------------------------------------
-    // READ: Obtener todas las cirugías
-    // --------------------------------------------------
     fun obtenerTodas(): List<Cirugia> {
         return consultar(null, null)
     }
 
-    // --------------------------------------------------
-    // READ: Obtener una cirugía por su identificador
-    // --------------------------------------------------
     fun obtenerPorId(id: Int): Cirugia? {
         return consultar(
             "${HealthCareDbHelper.COL_CIRUGIA_ID} = ?",
@@ -31,10 +21,6 @@ class CirugiasRepository(context: Context) {
         ).firstOrNull()
     }
 
-    // --------------------------------------------------
-    // READ: Búsqueda por nombre y filtro por estado combinados.
-    // Si estado es null, no se filtra por estado.
-    // --------------------------------------------------
     fun filtrar(texto: String, estado: String?): List<Cirugia> {
 
         val condiciones = mutableListOf<String>()
@@ -58,9 +44,6 @@ class CirugiasRepository(context: Context) {
         )
     }
 
-    // --------------------------------------------------
-    // CREATE: Insertar una cirugía
-    // --------------------------------------------------
     fun insertar(cirugia: Cirugia): Long {
         val db = dbHelper.writableDatabase
 
@@ -71,9 +54,6 @@ class CirugiasRepository(context: Context) {
         )
     }
 
-    // --------------------------------------------------
-    // UPDATE: Actualizar una cirugía
-    // --------------------------------------------------
     fun actualizar(cirugia: Cirugia): Int {
         val db = dbHelper.writableDatabase
 
@@ -85,9 +65,6 @@ class CirugiasRepository(context: Context) {
         )
     }
 
-    // --------------------------------------------------
-    // DELETE: Eliminar una cirugía
-    // --------------------------------------------------
     fun eliminar(id: Int): Int {
         val db = dbHelper.writableDatabase
 
@@ -98,9 +75,6 @@ class CirugiasRepository(context: Context) {
         )
     }
 
-    // --------------------------------------------------
-    // Evita que % y _ escritos por el usuario funcionen como comodines.
-    // --------------------------------------------------
     private fun escaparLike(texto: String): String {
         return texto
             .replace("\\", "\\\\")
@@ -108,7 +82,6 @@ class CirugiasRepository(context: Context) {
             .replace("_", "\\_")
     }
 
-    // Convierte una Cirugia en los valores que se guardan en la tabla.
     private fun aValores(cirugia: Cirugia): ContentValues {
         return ContentValues().apply {
             put(HealthCareDbHelper.COL_CIRUGIA_PACIENTE_ID, cirugia.pacienteId)
@@ -120,10 +93,6 @@ class CirugiasRepository(context: Context) {
         }
     }
 
-    // --------------------------------------------------
-    // Ejecuta la consulta y convierte cada fila en una Cirugia.
-    // Se usa en todos los métodos para no repetir código.
-    // --------------------------------------------------
     private fun consultar(
         seleccion: String?,
         argumentos: Array<String>?
@@ -153,7 +122,6 @@ class CirugiasRepository(context: Context) {
         return lista
     }
 
-    // Convierte la fila actual del cursor en una Cirugia.
     private fun cursorACirugia(it: Cursor): Cirugia {
 
         return Cirugia(
@@ -181,7 +149,6 @@ class CirugiasRepository(context: Context) {
         )
     }
 
-    // Liberar los recursos de SQLite cuando corresponda.
     fun cerrar() {
         dbHelper.close()
     }

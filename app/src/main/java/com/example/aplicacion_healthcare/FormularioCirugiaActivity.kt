@@ -20,9 +20,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
-// Formulario para crear o editar una cirugía.
-// Si llega EXTRA_ID es edición; si no, es una cirugía nueva.
-
 class FormularioCirugiaActivity : AppCompatActivity() {
 
     companion object {
@@ -53,7 +50,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_formulario_cirugia)
 
-        // Respeta las barras del sistema (estado y navegación).
         ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(R.id.main)) { vista, insets ->
             val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             vista.setPadding(barras.left, barras.top, barras.right, barras.bottom)
@@ -76,7 +72,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
         }
     }
 
-    // Conecta las variables con las vistas del layout.
     private fun enlazarVistas() {
         tvTitulo = findViewById(R.id.tvTituloFormCirugia)
         btnAtras = findViewById(R.id.btnAtrasCirugia)
@@ -93,7 +88,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
         btnGuardar = findViewById(R.id.btnGuardarCirugia)
     }
 
-    // Lista desplegable de estados
     private fun configurarEstados() {
         actEstado.setAdapter(
             ArrayAdapter(
@@ -102,12 +96,11 @@ class FormularioCirugiaActivity : AppCompatActivity() {
                 HealthCareDbHelper.ESTADOS_CIRUGIA
             )
         )
-        // setText(..., false) evita que el desplegable quede filtrado
+
         actEstado.setText(HealthCareDbHelper.ESTADOS_CIRUGIA[0], false)
         actEstado.setOnItemClickListener { _, _, _, _ -> tilEstado.error = null }
     }
 
-    // La fecha se elige con un selector: así nunca hay formatos incorrectos.
     private fun configurarFecha() {
         val abrir = View.OnClickListener {
             val selector = MaterialDatePicker.Builder.datePicker()
@@ -124,7 +117,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
         tilFecha.setEndIconOnClickListener(abrir)
     }
 
-    // Carga los datos de la cirugía cuando se está editando.
     private fun cargarCirugia(id: Int) {
         val cirugia = try {
             repositorio.obtenerPorId(id)
@@ -145,13 +137,9 @@ class FormularioCirugiaActivity : AppCompatActivity() {
         actEstado.setText(cirugia.estado, false)
     }
 
-    // --------------------------------------------------
-    // Validaciones
-    // --------------------------------------------------
     private fun validar(): Boolean {
         var valido = true
 
-        // Nombre obligatorio, mínimo 3 caracteres
         val nombre = etNombre.text?.toString().orEmpty().trim()
         when {
             nombre.isEmpty() -> {
@@ -165,7 +153,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
             else -> tilNombre.error = null
         }
 
-        // Estado: debe ser uno de la lista
         val estado = actEstado.text?.toString().orEmpty()
         if (estado !in HealthCareDbHelper.ESTADOS_CIRUGIA) {
             tilEstado.error = getString(R.string.cirugias_error_estado)
@@ -174,7 +161,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
             tilEstado.error = null
         }
 
-        // Fecha obligatoria; una cirugía completada no puede ser futura
         val fecha = fechaSeleccionadaBd()
         if (fecha == null) {
             tilFecha.error = getString(R.string.cirugias_error_fecha_vacia)
@@ -186,7 +172,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
             tilFecha.error = null
         }
 
-        // Etapas totales: numérico y mayor que 0
         val totalTexto = etTotales.text?.toString().orEmpty().trim()
         val total = totalTexto.toIntOrNull()
         var totalOk = false
@@ -205,7 +190,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
             }
         }
 
-        // Etapas completadas: numérico, no negativo y no mayor que las totales
         val compTexto = etCompletadas.text?.toString().orEmpty().trim()
         val completadas = compTexto.toIntOrNull()
         var compOk = false
@@ -228,7 +212,6 @@ class FormularioCirugiaActivity : AppCompatActivity() {
             }
         }
 
-        // El estado debe ser coherente con las etapas completadas
         if (totalOk && compOk && estado in HealthCareDbHelper.ESTADOS_CIRUGIA) {
             val c = completadas!!
             val t = total!!
@@ -251,13 +234,9 @@ class FormularioCirugiaActivity : AppCompatActivity() {
         return valido
     }
 
-    // dd/MM/yyyy del campo -> yyyy-MM-dd (null si está vacío o inválido)
     private fun fechaSeleccionadaBd(): String? =
         FechaUtils.pantallaABd(etFecha.text?.toString().orEmpty())
 
-    // --------------------------------------------------
-    // Guardado: crea o actualiza según exista el id
-    // --------------------------------------------------
     private fun guardar() {
         if (!validar()) {
             Snackbar.make(btnGuardar, R.string.cirugias_error_revisar, Snackbar.LENGTH_SHORT).show()

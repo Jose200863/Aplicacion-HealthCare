@@ -6,16 +6,12 @@ import androidx.fragment.app.Fragment
 import com.example.aplicacion_healthcare.R
 import com.google.android.material.tabs.TabLayout
 
-// Pestaña "Mi salud": tiene pestañas internas que cargan los cuatro
-// fragments de salud (Cirugías, Medicamentos, Exámenes y Documentos).
-
 class MiSaludFragment : Fragment(R.layout.fragment_mi_salud) {
 
     companion object {
         private const val CLAVE_TAB = "tab_seleccionada"
     }
 
-    // Una sección = título de la pestaña + tag + cómo crear su fragment
     private class Seccion(val titulo: Int, val tag: String, val crear: () -> Fragment)
 
     private val secciones = listOf(
@@ -34,9 +30,6 @@ class MiSaludFragment : Fragment(R.layout.fragment_mi_salud) {
 
         val seleccionada = savedInstanceState?.getInt(CLAVE_TAB) ?: 0
 
-        // Primera vez: se crean los 4 fragments hijos (solo uno visible).
-        // Se usa commit() y no commitNow() porque este fragment puede estar
-        // creándose dentro de la transacción de MainActivity.
         if (childFragmentManager.findFragmentByTag(secciones[0].tag) == null) {
             val transaccion = childFragmentManager.beginTransaction()
                 .setReorderingAllowed(true)
@@ -59,7 +52,6 @@ class MiSaludFragment : Fragment(R.layout.fragment_mi_salud) {
         })
     }
 
-    // Muestra la sección elegida y oculta las demás.
     private fun mostrarSeccion(posicion: Int) {
         val transaccion = childFragmentManager.beginTransaction()
             .setReorderingAllowed(true)

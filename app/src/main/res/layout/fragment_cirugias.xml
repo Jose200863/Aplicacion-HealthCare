@@ -9,7 +9,6 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Búsqueda por nombre (con botón para limpiar) -->
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
@@ -31,7 +30,6 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Filtro por estado -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -76,7 +74,6 @@
                 android:paddingEnd="12dp"
                 android:paddingBottom="88dp" />
 
-            <!-- Estado vacío: sin registros o sin resultados -->
             <TextView
                 android:id="@+id/tvCirugiasVacio"
                 android:layout_width="match_parent"

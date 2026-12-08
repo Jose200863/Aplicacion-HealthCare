@@ -4,10 +4,6 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-// Base de datos SQLite de HealthCare (Proyecto 2).
-// 8 tablas: especialidades, medicos, pacientes, citas, medicamentos,
-// examenes, documentos_medicos y cirugias.
-
 class HealthCareDbHelper(context: Context) :
     SQLiteOpenHelper(
         context,
@@ -18,21 +14,16 @@ class HealthCareDbHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "HealthCarePlus.db"
-
         const val DATABASE_VERSION = 7
-
-        // Paciente por defecto (la app no tiene login)
         const val PACIENTE_ID_DEFAULT = 1
 
-        // ---------- especialidades ----------
-        const val TABLE_ESPECIALIDAD = "especialidades"
 
+        const val TABLE_ESPECIALIDAD = "especialidades"
         const val COL_ESPECIALIDAD_ID = "id_especialidad"
         const val COL_ESPECIALIDAD_NOMBRE = "nombre"
 
-        // ---------- medicos ----------
-        const val TABLE_MEDICO = "medicos"
 
+        const val TABLE_MEDICO = "medicos"
         const val COL_MEDICO_ID = "id_medico"
         const val COL_MEDICO_NOMBRE = "nombre"
         const val COL_MEDICO_PRIMER_APELLIDO = "primer_apellido"
@@ -46,9 +37,8 @@ class HealthCareDbHelper(context: Context) :
         const val COL_MEDICO_FOTO = "foto"
         const val COL_MEDICO_RECIENTE = "ultimo_acceso"
 
-        // ---------- pacientes ----------
-        const val TABLE_PACIENTE = "pacientes"
 
+        const val TABLE_PACIENTE = "pacientes"
         const val COL_PACIENTE_ID = "id_paciente"
         const val COL_PACIENTE_CODIGO = "codigo_expediente"
         const val COL_PACIENTE_NOMBRE = "nombre"
@@ -59,63 +49,57 @@ class HealthCareDbHelper(context: Context) :
         const val COL_PACIENTE_CORREO = "correo"
         const val COL_PACIENTE_TELEFONO = "telefono"
 
-        // ---------- citas ----------
-        const val TABLE_CITA = "citas"
 
+        const val TABLE_CITA = "citas"
         const val COL_CITA_ID = "id_cita"
         const val COL_CITA_PACIENTE_ID = "id_paciente"
         const val COL_CITA_MEDICO_ID = "id_medico"
-        const val COL_CITA_FECHA_HORA = "fecha_hora"   // yyyy-MM-dd HH:mm
+        const val COL_CITA_FECHA_HORA = "fecha_hora"
         const val COL_CITA_FECHA = "fecha"
         const val COL_CITA_HORA = "hora"
-        const val COL_CITA_MODALIDAD = "modalidad"     // Presencial / Virtual
-        const val COL_CITA_ESTADO = "estado"           // Programada / Completada / Cancelada
+        const val COL_CITA_MODALIDAD = "modalidad"
+        const val COL_CITA_ESTADO = "estado"
         const val COL_CITA_MOTIVO = "motivo"
         const val COL_CITA_NOTAS = "notas"
         const val COL_CITA_LATITUD = "latitud"
         const val COL_CITA_LONGITUD = "longitud"
 
-        // ---------- medicamentos ----------
-        const val TABLE_MEDICAMENTO = "medicamentos"
 
+        const val TABLE_MEDICAMENTO = "medicamentos"
         const val COL_MEDICAMENTO_ID = "id_medicamento"
         const val COL_MEDICAMENTO_PACIENTE_ID = "id_paciente"
         const val COL_MEDICAMENTO_NOMBRE = "nombre"
         const val COL_MEDICAMENTO_DOSIS = "dosis"
-        const val COL_MEDICAMENTO_HORA_TOMA = "hora_proxima_toma"  // HH:mm
-        const val COL_MEDICAMENTO_ACTIVO = "activo"                // 1 = activo, 0 = no
+        const val COL_MEDICAMENTO_HORA_TOMA = "hora_proxima_toma"
+        const val COL_MEDICAMENTO_ACTIVO = "activo"
 
-        // ---------- examenes ----------
+
         const val TABLE_EXAMEN = "examenes"
-
         const val COL_EXAMEN_ID = "id_examen"
         const val COL_EXAMEN_PACIENTE_ID = "id_paciente"
         const val COL_EXAMEN_NOMBRE = "nombre"
         const val COL_EXAMEN_RESULTADO = "resultado"
-        const val COL_EXAMEN_ES_NUEVO = "es_nuevo"                 // 1 = nuevo, 0 = visto
-        const val COL_EXAMEN_FECHA = "fecha"                       // yyyy-MM-dd HH:mm
+        const val COL_EXAMEN_ES_NUEVO = "es_nuevo"
+        const val COL_EXAMEN_FECHA = "fecha"
 
-        // ---------- documentos_medicos ----------
+
         const val TABLE_DOCUMENTO = "documentos_medicos"
-
         const val COL_DOCUMENTO_ID = "id_documento"
         const val COL_DOCUMENTO_PACIENTE_ID = "id_paciente"
         const val COL_DOCUMENTO_TITULO = "titulo"
         const val COL_DOCUMENTO_URL = "url_archivo"
-        const val COL_DOCUMENTO_FECHA_EMISION = "fecha_emision"    // yyyy-MM-dd
+        const val COL_DOCUMENTO_FECHA_EMISION = "fecha_emision"
 
-        // ---------- cirugias ----------
+
         const val TABLE_CIRUGIA = "cirugias"
-
         const val COL_CIRUGIA_ID = "id_cirugia"
         const val COL_CIRUGIA_PACIENTE_ID = "id_paciente"
         const val COL_CIRUGIA_NOMBRE = "nombre"
-        const val COL_CIRUGIA_FECHA = "fecha"                      // yyyy-MM-dd
+        const val COL_CIRUGIA_FECHA = "fecha"
         const val COL_CIRUGIA_ETAPAS_TOTALES = "etapas_totales"
         const val COL_CIRUGIA_ETAPAS_COMPLETADAS = "etapas_completadas"
         const val COL_CIRUGIA_ESTADO = "estado"
 
-        // Estados válidos de una cirugía (los usan el filtro y el formulario)
         val ESTADOS_CIRUGIA = listOf(
             "Programada",
             "En recuperación",
@@ -376,8 +360,6 @@ class HealthCareDbHelper(context: Context) :
             """.trimIndent()
         )
     }
-
-    // Se borran y recrean las tablas (primero las hijas, luego las padres)
     override fun onUpgrade(
         db: SQLiteDatabase,
         oldVersion: Int,

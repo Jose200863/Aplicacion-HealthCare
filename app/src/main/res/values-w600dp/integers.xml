@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Pantallas anchas (tablet o teléfono en horizontal): 2 columnas -->
     <integer name="cirugias_columnas">2</integer>
 </resources>

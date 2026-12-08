@@ -14,11 +14,6 @@ import com.example.aplicacion_healthcare.fragments.MiSaludFragment
 import com.example.aplicacion_healthcare.fragments.CitasFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
-// Única Activity de la app. Tiene el Bottom Navigation y un contenedor
-// con 4 fragments: Inicio, Médicos, Citas y Mi salud.
-// Los fragments se crean una sola vez y luego solo se muestran u ocultan,
-// así no se duplican pantallas al cambiar de sección.
-
 class MainActivity : AppCompatActivity() {
 
     companion object {
@@ -34,7 +29,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var barraInferior: BottomNavigationView
 
-    // Tag de cada pestaña según el item del menú
     private val tags = mapOf(
         R.id.nav_inicio to TAG_INICIO,
         R.id.nav_medicos to TAG_MEDICOS,
@@ -63,7 +57,6 @@ class MainActivity : AppCompatActivity() {
 
         barraInferior = findViewById(R.id.barraInferior)
 
-        // Solo la primera vez; al rotar Android restaura los fragments solo.
         if (savedInstanceState == null) {
             crearFragments()
         }
@@ -72,7 +65,6 @@ class MainActivity : AppCompatActivity() {
         configurarBotonAtras()
     }
 
-    // Se añaden los 4 fragments una sola vez; todos ocultos menos Inicio.
     private fun crearFragments() {
         val medicos = MedicosFragment()
         val citas = CitasFragment()
@@ -94,7 +86,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Muestra el fragment elegido y oculta los demás.
     private fun mostrarPestana(itemId: Int) {
         val tagDestino = tags[itemId] ?: return
 
@@ -111,7 +102,6 @@ class MainActivity : AppCompatActivity() {
         transaccion.commit()
     }
 
-    // Desde otra pestaña, "atrás" vuelve a Inicio antes de salir de la app.
     private fun configurarBotonAtras() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -125,17 +115,10 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    // --------------------------------------------------
-    // Métodos públicos para que los fragments naveguen
-    // --------------------------------------------------
-
-    // Cambia de pestaña: R.id.nav_inicio, nav_medicos, nav_citas o nav_mi_salud
     fun irAPestana(itemId: Int) {
         barraInferior.selectedItemId = itemId
     }
 
-    // Abre Médicos; si se pasa una especialidad, MedicosFragment la recibe
-    // con setFragmentResultListener(RESULTADO_FILTRO_MEDICOS).
     fun abrirMedicos(especialidad: String? = null) {
         supportFragmentManager.setFragmentResult(
             RESULTADO_FILTRO_MEDICOS,
