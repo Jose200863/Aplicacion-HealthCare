@@ -19,7 +19,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        app:tabMode="scrollable" />
+        android:background="@color/blanco_fondo"
+        app:tabIndicatorColor="@color/verde_salud"
+        app:tabMode="scrollable"
+        app:tabSelectedTextColor="@color/verde_salud"
+        app:tabTextColor="@color/gris_secundario" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/contenedorMiSalud"

@@ -5,7 +5,7 @@
         <com.google.android.material.chip.Chip android:id="@+id/chipMedActivos" style="@style/Widget.MaterialComponents.Chip.Choice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activos" />
         <com.google.android.material.chip.Chip android:id="@+id/chipMedInactivos" style="@style/Widget.MaterialComponents.Chip.Choice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Inactivos" />
     </com.google.android.material.chip.ChipGroup>
-    <TextView android:id="@+id/tvMedicamentosVacio" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="No hay medicamentos registrados." android:visibility="gone" />
+    <TextView android:id="@+id/tvMedicamentosVacio" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="No hay medicamentos registrados." android:textColor="@color/gris_secundario" android:visibility="gone" />
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvMedicamentos" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <com.google.android.material.button.MaterialButton android:id="@+id/btnNuevoMedicamento" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Agregar medicamento" />
 </LinearLayout>

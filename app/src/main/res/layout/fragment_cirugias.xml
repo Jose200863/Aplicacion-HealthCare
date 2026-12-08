@@ -98,6 +98,6 @@
         android:contentDescription="@string/cirugias_agregar"
         android:src="@drawable/ic_mas"
         app:backgroundTint="@color/verde_profundo"
-        app:tint="@color/blanco_tarjeta" />
+        app:tint="@color/texto_boton" />
 
 </FrameLayout>

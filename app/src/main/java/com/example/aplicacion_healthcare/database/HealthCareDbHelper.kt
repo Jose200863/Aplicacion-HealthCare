@@ -14,7 +14,7 @@ class HealthCareDbHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "HealthCarePlus.db"
-        const val DATABASE_VERSION = 7
+        const val DATABASE_VERSION = 8
         const val PACIENTE_ID_DEFAULT = 1
 
 
@@ -87,6 +87,7 @@ class HealthCareDbHelper(context: Context) :
         const val COL_DOCUMENTO_ID = "id_documento"
         const val COL_DOCUMENTO_PACIENTE_ID = "id_paciente"
         const val COL_DOCUMENTO_TITULO = "titulo"
+        const val COL_DOCUMENTO_TIPO = "tipo"
         const val COL_DOCUMENTO_URL = "url_archivo"
         const val COL_DOCUMENTO_FECHA_EMISION = "fecha_emision"
 
@@ -105,6 +106,14 @@ class HealthCareDbHelper(context: Context) :
             "En recuperación",
             "Completada",
             "Cancelada"
+        )
+
+        val TIPOS_DOCUMENTO = listOf(
+            "Receta",
+            "Resultado",
+            "Orden médica",
+            "Informe",
+            "Otro"
         )
     }
 
@@ -222,6 +231,9 @@ class HealthCareDbHelper(context: Context) :
                 $COL_DOCUMENTO_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $COL_DOCUMENTO_PACIENTE_ID INTEGER NOT NULL DEFAULT $PACIENTE_ID_DEFAULT,
                 $COL_DOCUMENTO_TITULO TEXT NOT NULL,
+                $COL_DOCUMENTO_TIPO TEXT NOT NULL DEFAULT 'Otro'
+                    CHECK ($COL_DOCUMENTO_TIPO IN
+                    ('Receta','Resultado','Orden médica','Informe','Otro')),
                 $COL_DOCUMENTO_URL TEXT,
                 $COL_DOCUMENTO_FECHA_EMISION TEXT,
                 FOREIGN KEY ($COL_DOCUMENTO_PACIENTE_ID)
@@ -339,11 +351,11 @@ class HealthCareDbHelper(context: Context) :
         db.execSQL(
             """
             INSERT INTO $TABLE_DOCUMENTO
-                ($COL_DOCUMENTO_PACIENTE_ID, $COL_DOCUMENTO_TITULO, $COL_DOCUMENTO_URL,
-                 $COL_DOCUMENTO_FECHA_EMISION)
+                ($COL_DOCUMENTO_PACIENTE_ID, $COL_DOCUMENTO_TITULO, $COL_DOCUMENTO_TIPO,
+                 $COL_DOCUMENTO_URL, $COL_DOCUMENTO_FECHA_EMISION)
             VALUES
-            (1, 'Receta de Losartán', NULL, date('now', '-30 days')),
-            (1, 'Resultado de hemograma', NULL, date('now', '-3 days'))
+            (1, 'Receta de Losartán', 'Receta', NULL, date('now', '-30 days')),
+            (1, 'Resultado de hemograma', 'Resultado', NULL, date('now', '-3 days'))
             """.trimIndent()
         )
 
@@ -365,7 +377,7 @@ class HealthCareDbHelper(context: Context) :
         oldVersion: Int,
         newVersion: Int
     ) {
-        check(oldVersion >= 5 && newVersion == 7) {
+        check(oldVersion >= 5 && newVersion == DATABASE_VERSION) {
             "Version de base de datos no compatible"
         }
 
@@ -406,6 +418,23 @@ class HealthCareDbHelper(context: Context) :
         if (oldVersion < 7) {
             agregarCamposMedicos(db)
             asignarFotosIniciales(db)
+        }
+
+        if (oldVersion < 8) {
+            agregarColumnaSiFalta(
+                db,
+                TABLE_DOCUMENTO,
+                COL_DOCUMENTO_TIPO,
+                "TEXT NOT NULL DEFAULT 'Otro'"
+            )
+            db.execSQL(
+                "UPDATE $TABLE_DOCUMENTO SET $COL_DOCUMENTO_TIPO = 'Receta' " +
+                    "WHERE $COL_DOCUMENTO_TITULO = 'Receta de Losartán' AND $COL_DOCUMENTO_TIPO = 'Otro'"
+            )
+            db.execSQL(
+                "UPDATE $TABLE_DOCUMENTO SET $COL_DOCUMENTO_TIPO = 'Resultado' " +
+                    "WHERE $COL_DOCUMENTO_TITULO = 'Resultado de hemograma' AND $COL_DOCUMENTO_TIPO = 'Otro'"
+            )
         }
     }
 

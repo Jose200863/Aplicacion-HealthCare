@@ -15,7 +15,7 @@
             <com.google.android.material.chip.Chip android:id="@+id/chipVirtual" style="@style/Widget.MaterialComponents.Chip.Choice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Virtual" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
-    <TextView android:id="@+id/tvCitasVacio" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="No hay citas que coincidan." android:visibility="gone" />
+    <TextView android:id="@+id/tvCitasVacio" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="No hay citas que coincidan." android:textColor="@color/gris_secundario" android:visibility="gone" />
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvCitas" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="8dp" />
     <com.google.android.material.button.MaterialButton android:id="@+id/btnNuevaCita" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Agendar cita" />
 </LinearLayout>

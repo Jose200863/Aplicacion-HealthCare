@@ -125,7 +125,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="Guardar ubicación de la cita"
-            android:textAllCaps="false" />
+            android:textAllCaps="false"
+            android:textColor="@color/verde_salud"
+            app:cornerRadius="14dp"
+            app:strokeColor="@color/gris_borde" />
 
         <Button
             android:id="@+id/btnEditar"

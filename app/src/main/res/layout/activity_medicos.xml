@@ -54,6 +54,7 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:textColor="@color/navy_texto"
+        android:textColorHint="@color/gris_secundario"
         android:textSize="14sp" />
 
     <HorizontalScrollView

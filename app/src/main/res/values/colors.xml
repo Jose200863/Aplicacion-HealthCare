@@ -12,6 +12,10 @@
     <color name="blanco_tarjeta">#FFFFFF</color>
     <color name="gris_borde">#E3E8EE</color>
 
+    <!-- Color exclusivo para texto e íconos blancos sobre botones o fondos de acento -->
+    <color name="texto_boton">#FFFFFF</color>
+    <color name="splash_eslogan">#EAF8F5</color>
+
     <color name="rosa_suave">#FFECEE</color>
     <color name="rojo_corazon">#E5384F</color>
 
