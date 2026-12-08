@@ -106,9 +106,26 @@
                     android:textColor="@color/gris_secundario"
                     android:textSize="14sp" />
 
+                <TextView
+                    android:id="@+id/tvUbicacionCita"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="14sp" />
+
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
+
+        <Button
+            android:id="@+id/btnGuardarUbicacion"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Guardar ubicación de la cita"
+            android:textAllCaps="false" />
 
         <Button
             android:id="@+id/btnEditar"

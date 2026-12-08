@@ -19,7 +19,7 @@ class HealthCareDbHelper(context: Context) :
     companion object {
         const val DATABASE_NAME = "HealthCarePlus.db"
 
-        const val DATABASE_VERSION = 5
+        const val DATABASE_VERSION = 6
 
         // Paciente por defecto (la app no tiene login)
         const val PACIENTE_ID_DEFAULT = 1
@@ -61,9 +61,14 @@ class HealthCareDbHelper(context: Context) :
         const val COL_CITA_PACIENTE_ID = "id_paciente"
         const val COL_CITA_MEDICO_ID = "id_medico"
         const val COL_CITA_FECHA_HORA = "fecha_hora"   // yyyy-MM-dd HH:mm
+        const val COL_CITA_FECHA = "fecha"
+        const val COL_CITA_HORA = "hora"
         const val COL_CITA_MODALIDAD = "modalidad"     // Presencial / Virtual
         const val COL_CITA_ESTADO = "estado"           // Programada / Completada / Cancelada
         const val COL_CITA_MOTIVO = "motivo"
+        const val COL_CITA_NOTAS = "notas"
+        const val COL_CITA_LATITUD = "latitud"
+        const val COL_CITA_LONGITUD = "longitud"
 
         // ---------- medicamentos ----------
         const val TABLE_MEDICAMENTO = "medicamentos"
@@ -172,11 +177,16 @@ class HealthCareDbHelper(context: Context) :
                 $COL_CITA_PACIENTE_ID INTEGER NOT NULL DEFAULT $PACIENTE_ID_DEFAULT,
                 $COL_CITA_MEDICO_ID INTEGER NOT NULL,
                 $COL_CITA_FECHA_HORA TEXT NOT NULL,
+                $COL_CITA_FECHA TEXT NOT NULL DEFAULT '',
+                $COL_CITA_HORA TEXT NOT NULL DEFAULT '',
                 $COL_CITA_MODALIDAD TEXT NOT NULL DEFAULT 'Presencial'
                     CHECK ($COL_CITA_MODALIDAD IN ('Presencial','Virtual')),
                 $COL_CITA_ESTADO TEXT NOT NULL DEFAULT 'Programada'
                     CHECK ($COL_CITA_ESTADO IN ('Programada','Completada','Cancelada')),
                 $COL_CITA_MOTIVO TEXT NOT NULL,
+                $COL_CITA_NOTAS TEXT NOT NULL DEFAULT '',
+                $COL_CITA_LATITUD REAL,
+                $COL_CITA_LONGITUD REAL,
                 FOREIGN KEY ($COL_CITA_PACIENTE_ID)
                 REFERENCES $TABLE_PACIENTE ($COL_PACIENTE_ID) ON DELETE CASCADE,
                 FOREIGN KEY ($COL_CITA_MEDICO_ID)
@@ -300,12 +310,12 @@ class HealthCareDbHelper(context: Context) :
         db.execSQL(
             """
             INSERT INTO $TABLE_CITA
-                ($COL_CITA_PACIENTE_ID, $COL_CITA_MEDICO_ID, $COL_CITA_FECHA_HORA,
+                ($COL_CITA_PACIENTE_ID, $COL_CITA_MEDICO_ID, $COL_CITA_FECHA_HORA, $COL_CITA_FECHA, $COL_CITA_HORA,
                  $COL_CITA_MODALIDAD, $COL_CITA_ESTADO, $COL_CITA_MOTIVO)
             VALUES
-            (1, 1, strftime('%Y-%m-%d', 'now', '+1 day') || ' 09:00',
+            (1, 1, strftime('%Y-%m-%d', 'now', '+1 day') || ' 09:00', strftime('%Y-%m-%d', 'now', '+1 day'), '09:00',
              'Presencial', 'Programada', 'Chequeo general de rutina'),
-            (1, 2, strftime('%Y-%m-%d', 'now', '+3 days') || ' 14:30',
+            (1, 2, strftime('%Y-%m-%d', 'now', '+3 days') || ' 14:30', strftime('%Y-%m-%d', 'now', '+3 days'), '14:30',
              'Presencial', 'Programada', 'Control de presión arterial')
             """.trimIndent()
         )
@@ -366,6 +376,22 @@ class HealthCareDbHelper(context: Context) :
         oldVersion: Int,
         newVersion: Int
     ) {
+        if (oldVersion < 5) {
+            listOf(TABLE_CIRUGIA, TABLE_DOCUMENTO, TABLE_EXAMEN, TABLE_MEDICAMENTO, TABLE_CITA, TABLE_MEDICO, TABLE_PACIENTE, TABLE_ESPECIALIDAD).forEach {
+                db.execSQL("DROP TABLE IF EXISTS $it")
+            }
+            onCreate(db)
+            return
+        }
+        if (oldVersion < 6) {
+            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_FECHA, "TEXT NOT NULL DEFAULT ''")
+            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_HORA, "TEXT NOT NULL DEFAULT ''")
+            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_NOTAS, "TEXT NOT NULL DEFAULT ''")
+            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_LATITUD, "REAL")
+            agregarColumnaSiFalta(db, TABLE_CITA, COL_CITA_LONGITUD, "REAL")
+            db.execSQL("UPDATE $TABLE_CITA SET $COL_CITA_FECHA = substr($COL_CITA_FECHA_HORA, 1, 10), $COL_CITA_HORA = substr($COL_CITA_FECHA_HORA, 12, 5) WHERE $COL_CITA_FECHA = ''")
+            return
+        }
         listOf(
             TABLE_CIRUGIA, TABLE_DOCUMENTO, TABLE_EXAMEN, TABLE_MEDICAMENTO,
             TABLE_CITA, TABLE_MEDICO, TABLE_PACIENTE, TABLE_ESPECIALIDAD,
@@ -373,5 +399,15 @@ class HealthCareDbHelper(context: Context) :
         ).forEach { db.execSQL("DROP TABLE IF EXISTS $it") }
 
         onCreate(db)
+    }
+
+    private fun agregarColumnaSiFalta(db: SQLiteDatabase, tabla: String, columna: String, definicion: String) {
+        val cursor = db.rawQuery("PRAGMA table_info($tabla)", null)
+        val existe = cursor.use {
+            var encontrada = false
+            while (it.moveToNext()) if (it.getString(it.getColumnIndexOrThrow("name")) == columna) encontrada = true
+            encontrada
+        }
+        if (!existe) db.execSQL("ALTER TABLE $tabla ADD COLUMN $columna $definicion")
     }
 }

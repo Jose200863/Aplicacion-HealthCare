@@ -6,6 +6,13 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import android.Manifest
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -26,11 +33,16 @@ class DetalleCitaActivity : AppCompatActivity() {
     private lateinit var tvModalidad: TextView
     private lateinit var tvMotivo: TextView
     private lateinit var tvNotas: TextView
+    private lateinit var tvUbicacion: TextView
     private lateinit var btnEditar: Button
     private lateinit var btnEliminar: Button
     private lateinit var btnVolver: Button
 
     private var citaId: Int = -1
+    private val permisosUbicacion = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { resultado ->
+        if (resultado[Manifest.permission.ACCESS_FINE_LOCATION] == true || resultado[Manifest.permission.ACCESS_COARSE_LOCATION] == true) obtenerUbicacion()
+        else Toast.makeText(this, "Permiso de ubicación denegado", Toast.LENGTH_LONG).show()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +78,7 @@ class DetalleCitaActivity : AppCompatActivity() {
         tvModalidad = findViewById(R.id.tvModalidad)
         tvMotivo = findViewById(R.id.tvMotivo)
         tvNotas = findViewById(R.id.tvNotas)
+        tvUbicacion = findViewById(R.id.tvUbicacionCita)
         btnEditar = findViewById(R.id.btnEditar)
         btnEliminar = findViewById(R.id.btnEliminar)
         btnVolver = findViewById(R.id.btnVolver)
@@ -87,6 +100,7 @@ class DetalleCitaActivity : AppCompatActivity() {
         btnVolver.setOnClickListener {
             finish()
         }
+        findViewById<Button>(R.id.btnGuardarUbicacion).setOnClickListener { solicitarUbicacion() }
     }
 
     // Busca la cita en SQLite y la muestra. Si ya no existe, cierra la pantalla.
@@ -125,6 +139,48 @@ class DetalleCitaActivity : AppCompatActivity() {
         } else {
             getString(R.string.detalle_cita_notas, cita.notas)
         }
+        tvUbicacion.text = if (cita.latitud != null && cita.longitud != null) "Ubicación: ${cita.latitud}, ${cita.longitud}" else "Ubicación aún no guardada"
+    }
+
+    private fun solicitarUbicacion() {
+        val fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (!fine && !coarse) {
+            permisosUbicacion.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            return
+        }
+        obtenerUbicacion()
+    }
+
+    @Suppress("MissingPermission")
+    private fun obtenerUbicacion() {
+        val manager = getSystemService(LOCATION_SERVICE) as LocationManager
+        val habilitado = runCatching { manager.isProviderEnabled(LocationManager.GPS_PROVIDER) || manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)
+        if (!habilitado) {
+            MaterialAlertDialogBuilder(this).setMessage("Activa el GPS o los servicios de ubicación para guardar las coordenadas.").setPositiveButton("Aceptar", null).show()
+            return
+        }
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                manager.removeUpdates(this)
+                try {
+                    CitasRepository(this@DetalleCitaActivity).guardarUbicacion(citaId, location.latitude, location.longitude)
+                    tvUbicacion.text = "Ubicación: ${location.latitude}, ${location.longitude}"
+                    Toast.makeText(this@DetalleCitaActivity, "Ubicación guardada", Toast.LENGTH_SHORT).show()
+                } catch (_: Exception) { Toast.makeText(this@DetalleCitaActivity, "No se pudo guardar la ubicación", Toast.LENGTH_SHORT).show() }
+            }
+            @Deprecated("Deprecated in Android") override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit
+            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) = Unit
+        }
+        val ultima = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).mapNotNull { provider -> runCatching { if (manager.isProviderEnabled(provider)) manager.getLastKnownLocation(provider) else null }.getOrNull() }.maxByOrNull { it.time }
+        if (ultima != null) { listener.onLocationChanged(ultima); return }
+        Toast.makeText(this, "Obteniendo ubicación…", Toast.LENGTH_SHORT).show()
+        try {
+            val provider = if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
+            manager.requestLocationUpdates(provider, 1000L, 0f, listener, mainLooper)
+            android.os.Handler(mainLooper).postDelayed({ runCatching { manager.removeUpdates(listener) } }, 20000L)
+        } catch (_: Exception) { Toast.makeText(this, "No se pudo obtener la ubicación. Revisa el permiso y el GPS.", Toast.LENGTH_LONG).show() }
     }
 
     // La fecha se guarda como yyyy-MM-dd; aquí se muestra más legible.

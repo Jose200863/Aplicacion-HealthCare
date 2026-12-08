@@ -9,6 +9,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.example.aplicacion_healthcare.fragments.MiSaludFragment
+import com.example.aplicacion_healthcare.fragments.CitasFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 // Única Activity de la app. Tiene el Bottom Navigation y un contenedor
