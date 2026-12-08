@@ -5,14 +5,12 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.aplicacion_healthcare.DetalleCitaActivity
-import com.example.aplicacion_healthcare.FormularioCitaActivity
 import com.example.aplicacion_healthcare.R
 import com.example.aplicacion_healthcare.adapters.CitasRecyclerAdapter
 import com.example.aplicacion_healthcare.data.CitasRepository
@@ -36,9 +34,6 @@ class CitasFragment : Fragment(R.layout.fragment_citas) {
         adapter = CitasRecyclerAdapter { cita -> startActivity(Intent(requireContext(), DetalleCitaActivity::class.java).putExtra("cita_id", cita.id)) }
         lista.layoutManager = LinearLayoutManager(requireContext())
         lista.adapter = adapter
-        view.findViewById<Button>(R.id.btnNuevaCita).setOnClickListener {
-            startActivity(Intent(requireContext(), FormularioCitaActivity::class.java).putExtra("medico_id", 1))
-        }
         view.findViewById<ChipGroup>(R.id.chipsFiltroCita).setOnCheckedStateChangeListener { _, ids ->
             if (ids.isNotEmpty()) filtro = ids.first()
             mostrarFiltradas()
