@@ -8,14 +8,14 @@
     <path
         android:pathData="M12,4 L12,20"
         android:fillColor="@android:color/transparent"
-        android:strokeColor="@color/blanco_tarjeta"
+        android:strokeColor="@color/texto_boton"
         android:strokeWidth="2"
         android:strokeLineCap="round" />
 
     <path
         android:pathData="M4,12 L20,12"
         android:fillColor="@android:color/transparent"
-        android:strokeColor="@color/blanco_tarjeta"
+        android:strokeColor="@color/texto_boton"
         android:strokeWidth="2"
         android:strokeLineCap="round" />
 

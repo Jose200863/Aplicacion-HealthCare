@@ -1,194 +1,205 @@
 package com.example.aplicacion_healthcare.data
 
+import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import android.database.sqlite.SQLiteConstraintException
 import com.example.aplicacion_healthcare.database.HealthCareDbHelper
 import com.example.aplicacion_healthcare.models.Medico
+import java.text.Normalizer
+import java.util.Locale
 
-// Centraliza las consultas de la tabla medico (solo lectura).
-// Las pantallas llaman a esta clase; nunca escriben SQL directamente.
+class MedicosRepository(context: Context) : AutoCloseable {
 
-class MedicosRepository(context: Context) {
+    private val helper = HealthCareDbHelper(context.applicationContext)
 
-    // Instancia que permite acceder a la base de datos.
-    private val dbHelper = HealthCareDbHelper(context)
+    private val consulta = """
+        SELECT m.*, e.nombre AS especialidad
+        FROM medicos m
+        JOIN especialidades e
+        ON e.id_especialidad = m.id_especialidad
+    """.trimIndent()
 
-    // --------------------------------------------------
-    // READ: Obtener todos los médicos
-    // --------------------------------------------------
-    fun obtenerTodos(): List<Medico> {
-        return consultar(null, null, null)
-    }
+    fun obtenerTodos(): List<Medico> =
+        consultar("", emptyArray())
 
-    // --------------------------------------------------
-    // READ: Obtener un médico por su identificador
-    // --------------------------------------------------
-    fun obtenerPorId(id: Int): Medico? {
-        return consultar(
-            "${HealthCareDbHelper.COL_MEDICO_ID} = ?",
-            arrayOf(id.toString()),
-            null
-        ).firstOrNull()
-    }
+    fun obtenerPorId(id: Int): Medico? =
+        consultar("WHERE m.id_medico = ?", arrayOf(id.toString()))
+            .firstOrNull()
 
-    // --------------------------------------------------
-    // READ: Obtener los médicos de una especialidad
-    // --------------------------------------------------
-    fun obtenerPorEspecialidad(especialidad: String): List<Medico> {
-        return consultar(
-            "${HealthCareDbHelper.COL_MEDICO_ESPECIALIDAD} = ?",
-            arrayOf(especialidad),
-            null
-        )
-    }
+    fun obtenerPorEspecialidad(especialidad: String) =
+        filtrar("", especialidad)
 
-    // --------------------------------------------------
-    // READ: Buscar por nombre o especialidad (LIKE)
-    // --------------------------------------------------
-    fun buscar(texto: String): List<Medico> {
-        val patron = "%$texto%"
-        return consultar(
-            "${HealthCareDbHelper.COL_MEDICO_NOMBRE} LIKE ? OR " +
-                    "${HealthCareDbHelper.COL_MEDICO_ESPECIALIDAD} LIKE ?",
-            arrayOf(patron, patron),
-            null
-        )
-    }
+    fun buscar(texto: String) =
+        filtrar(texto, null)
 
-    // --------------------------------------------------
-    // READ: Búsqueda y Spinner combinados (los usa MedicosActivity).
-    // Si especialidad es null, no se filtra por especialidad.
-    // --------------------------------------------------
+    private fun normalizar(texto: String) =
+        Normalizer.normalize(texto, Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .lowercase(Locale.ROOT)
+            .trim()
+
     fun filtrar(texto: String, especialidad: String?): List<Medico> {
 
-        val condiciones = mutableListOf<String>()
-        val argumentos = mutableListOf<String>()
-
-        if (texto.isNotBlank()) {
-            condiciones.add(
-                "(${HealthCareDbHelper.COL_MEDICO_NOMBRE} LIKE ? OR " +
-                        "${HealthCareDbHelper.COL_MEDICO_ESPECIALIDAD} LIKE ?)"
-            )
-            argumentos.add("%$texto%")
-            argumentos.add("%$texto%")
+        val lista = if (especialidad.isNullOrBlank()) {
+            obtenerTodos()
+        } else {
+            consultar("WHERE e.nombre = ?", arrayOf(especialidad))
         }
 
-        if (!especialidad.isNullOrBlank()) {
-            condiciones.add("${HealthCareDbHelper.COL_MEDICO_ESPECIALIDAD} = ?")
-            argumentos.add(especialidad)
+        val termino = normalizar(texto)
+
+        return lista.filter {
+            normalizar(it.nombreCompleto).contains(termino)
         }
-
-        return consultar(
-            if (condiciones.isEmpty()) null else condiciones.joinToString(" AND "),
-            if (argumentos.isEmpty()) null else argumentos.toTypedArray(),
-            null
-        )
     }
 
-    // --------------------------------------------------
-    // READ: Los primeros médicos para "Atendido recientemente" (Inicio)
-    // --------------------------------------------------
-    fun obtenerRecientes(): List<Medico> {
-        return consultar(null, null, "2")
-    }
-
-    // --------------------------------------------------
-    // READ: Especialidades sin repetir (para el Spinner)
-    // --------------------------------------------------
-    fun obtenerEspecialidades(): List<String> {
-
-        val db = dbHelper.readableDatabase
-
-        val cursor = db.query(
-            true,
-            HealthCareDbHelper.TABLE_MEDICO,
-            arrayOf(HealthCareDbHelper.COL_MEDICO_ESPECIALIDAD),
-            null,
-            null,
-            null,
-            null,
-            "${HealthCareDbHelper.COL_MEDICO_ESPECIALIDAD} ASC",
+    fun obtenerEspecialidades(): List<String> =
+        helper.readableDatabase.rawQuery(
+            "SELECT nombre FROM especialidades ORDER BY nombre COLLATE NOCASE",
             null
-        )
-
-        val lista = mutableListOf<String>()
-
-        cursor.use {
-            while (it.moveToNext()) {
-                lista.add(it.getString(0))
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(cursor.getString(0))
+                }
             }
         }
 
-        return lista
+    fun obtenerRecientes(): List<Medico> =
+        consultar(
+            "WHERE m.ultimo_acceso > 0",
+            emptyArray(),
+            "m.ultimo_acceso DESC, m.id_medico DESC LIMIT 5"
+        )
+
+    fun registrarVisita(id: Int) {
+
+        val valores = ContentValues().apply {
+            put("ultimo_acceso", System.currentTimeMillis())
+        }
+
+        helper.writableDatabase.update(
+            "medicos",
+            valores,
+            "id_medico = ?",
+            arrayOf(id.toString())
+        )
     }
 
-    // --------------------------------------------------
-    // Ejecuta la consulta y convierte cada fila en un Medico.
-    // Se usa en todos los métodos para no repetir código.
-    // --------------------------------------------------
+    fun insertar(medico: Medico): Long =
+        helper.writableDatabase.insertOrThrow(
+            "medicos",
+            null,
+            valores(medico)
+        )
+
+    fun actualizar(medico: Medico): Int =
+        helper.writableDatabase.update(
+            "medicos",
+            valores(medico),
+            "id_medico = ?",
+            arrayOf(medico.id.toString())
+        )
+
+    fun eliminar(id: Int): Boolean = try {
+        helper.writableDatabase.delete(
+            "medicos",
+            "id_medico = ?",
+            arrayOf(id.toString())
+        ) == 1
+    } catch (_: SQLiteConstraintException) {
+        false
+    }
+
+    private fun valores(m: Medico): ContentValues {
+
+        require(m.nombre.isNotBlank() && m.nombre.length <= 80)
+        require(m.primerApellido.isNotBlank() && m.primerApellido.length <= 80)
+        require(m.segundoApellido.length <= 80)
+        require(m.descripcion.length <= 1000)
+        require(m.experiencia in 0..80)
+        require(m.modalidad in listOf("Presencial", "Virtual", "Ambas"))
+
+        require(
+            m.precio == null ||
+                    (m.precio.isFinite() && m.precio in 0.0..100000000.0)
+        )
+
+        require(
+            m.foto.isEmpty() ||
+                    m.foto.matches(Regex("doc_[a-z]+|medico_[a-f0-9-]{36}\\.jpg"))
+        )
+
+        val especialidadId = helper.readableDatabase.rawQuery(
+            "SELECT id_especialidad FROM especialidades WHERE nombre = ?",
+            arrayOf(m.especialidad)
+        ).use {
+            require(it.moveToFirst())
+            it.getInt(0)
+        }
+
+        return ContentValues().apply {
+
+            put("nombre", m.nombre.trim())
+            put("primer_apellido", m.primerApellido.trim())
+            put("segundo_apellido", m.segundoApellido.trim())
+            put("id_especialidad", especialidadId)
+            put("descripcion", m.descripcion.trim())
+            put("modalidad", m.modalidad)
+
+            if (m.precio == null) {
+                putNull("precio")
+            } else {
+                put("precio", m.precio)
+            }
+
+            put("anios_experiencia", m.experiencia)
+            put("foto", m.foto)
+        }
+    }
+
     private fun consultar(
-        seleccion: String?,
-        argumentos: Array<String>?,
-        limite: String?
-    ): List<Medico> {
-
-        val db = dbHelper.readableDatabase
-
-        val cursor = db.query(
-            HealthCareDbHelper.TABLE_MEDICO,
-            null,
-            seleccion,
-            argumentos,
-            null,
-            null,
-            "${HealthCareDbHelper.COL_MEDICO_ID} ASC",
-            limite
-        )
-
-        val lista = mutableListOf<Medico>()
-
-        cursor.use {
-            while (it.moveToNext()) {
-                lista.add(cursorAMedico(it))
+        filtro: String,
+        args: Array<String>,
+        orden: String = "m.id_medico ASC"
+    ): List<Medico> =
+        helper.readableDatabase.rawQuery(
+            "$consulta $filtro ORDER BY $orden",
+            args
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(convertir(cursor))
+                }
             }
         }
 
-        return lista
-    }
+    private fun convertir(c: Cursor): Medico {
 
-    // Convierte la fila actual del cursor en un Medico.
-    private fun cursorAMedico(it: Cursor): Medico {
+        fun texto(col: String) =
+            c.getString(c.getColumnIndexOrThrow(col)).orEmpty()
+
+        fun entero(col: String) =
+            c.getInt(c.getColumnIndexOrThrow(col))
+
+        val precio = c.getColumnIndexOrThrow("precio")
 
         return Medico(
-            id = it.getInt(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_ID)
-            ),
-            nombre = it.getString(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_NOMBRE)
-            ) ?: "",
-            especialidad = it.getString(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_ESPECIALIDAD)
-            ) ?: "",
-            descripcion = it.getString(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_DESCRIPCION)
-            ) ?: "",
-            modalidad = it.getString(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_MODALIDAD)
-            ) ?: "",
-            precio = it.getDouble(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_PRECIO)
-            ),
-            experiencia = it.getInt(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_EXPERIENCIA)
-            ),
-            foto = it.getString(
-                it.getColumnIndexOrThrow(HealthCareDbHelper.COL_MEDICO_FOTO)
-            ) ?: ""
+            id = entero("id_medico"),
+            nombre = texto("nombre"),
+            especialidad = texto("especialidad"),
+            descripcion = texto("descripcion"),
+            modalidad = texto("modalidad"),
+            precio = if (c.isNull(precio)) null else c.getDouble(precio),
+            experiencia = entero("anios_experiencia"),
+            foto = texto("foto"),
+            primerApellido = texto("primer_apellido"),
+            segundoApellido = texto("segundo_apellido")
         )
     }
 
-    // Liberar los recursos de SQLite cuando corresponda.
-    fun cerrar() {
-        dbHelper.close()
-    }
+    fun cerrar() = helper.close()
+
+    override fun close() = cerrar()
 }

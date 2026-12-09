@@ -30,7 +30,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="40dp"
         android:text="@string/splash_eslogan"
-        android:textColor="@color/menta_suave"
+        android:textColor="@color/splash_eslogan"
         android:textSize="25dp" />
 
 </LinearLayout>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Documentos: listado -->
+    <string name="documentos_buscar">Buscar documento por título</string>
+    <string name="documentos_filtro_todos">Todos</string>
+    <string name="documentos_sin_fecha">Sin fecha de emisión</string>
+    <string name="documentos_con_imagen">Imagen adjunta (toca para ampliar)</string>
+    <string name="documentos_sin_imagen">Sin imagen adjunta</string>
+    <string name="documentos_agregar">Agregar documento</string>
+    <string name="documentos_editar">Editar documento</string>
+    <string name="documentos_eliminar">Eliminar</string>
+    <string name="documentos_cancelar">Cancelar</string>
+    <string name="documentos_cerrar">Cerrar</string>
+    <string name="documentos_volver">Volver</string>
+    <string name="documentos_imagen_descripcion">Imagen adjunta del documento</string>
+    <plurals name="documentos_cantidad">
+        <item quantity="one">%1$d documento</item>
+        <item quantity="other">%1$d documentos</item>
+    </plurals>
+
+    <!-- Documentos: estados vacíos -->
+    <string name="documentos_vacio">Todavía no tienes documentos registrados. Agrega uno para comenzar.</string>
+    <string name="documentos_sin_resultados">No se encontraron documentos con esa búsqueda o filtro.</string>
+
+    <!-- Documentos: eliminar -->
+    <string name="documentos_eliminar_titulo">Eliminar documento</string>
+    <string name="documentos_eliminar_mensaje">¿Seguro que quieres eliminar \"%1$s\"? Esta acción no se puede deshacer.</string>
+    <string name="documentos_eliminado">Documento eliminado</string>
+
+    <!-- Documentos: mensajes -->
+    <string name="documentos_guardado">Documento guardado correctamente</string>
+    <string name="documentos_actualizado">Documento actualizado</string>
+    <string name="documentos_error_cargar">No se pudieron cargar los documentos</string>
+    <string name="documentos_error_eliminar">No fue posible eliminar el documento</string>
+    <string name="documentos_error_guardar">No fue posible guardar el documento</string>
+    <string name="documentos_error_revisar">Revisa los campos marcados</string>
+    <string name="documentos_imagen_cargada">Imagen adjunta desde galería</string>
+    <string name="documentos_imagen_quitada">Imagen quitada del documento</string>
+    <string name="documentos_error_imagen">No se pudo cargar la imagen seleccionada</string>
+
+    <!-- Documentos: formulario -->
+    <string name="documentos_form_titulo_nuevo">Nuevo documento</string>
+    <string name="documentos_form_titulo_editar">Editar documento</string>
+    <string name="documentos_form_titulo">Título del documento</string>
+    <string name="documentos_form_tipo">Tipo de documento</string>
+    <string name="documentos_form_fecha">Fecha de emisión</string>
+    <string name="documentos_form_adjuntar">Adjuntar imagen de galería</string>
+    <string name="documentos_form_cambiar_imagen">Cambiar imagen de galería</string>
+    <string name="documentos_form_quitar_imagen">Quitar imagen</string>
+    <string name="documentos_form_guardar">Guardar documento</string>
+
+    <!-- Documentos: validaciones -->
+    <string name="documentos_error_titulo_vacio">Escribe el título del documento</string>
+    <string name="documentos_error_titulo_corto">El título debe tener al menos 3 caracteres</string>
+    <string name="documentos_error_tipo">Selecciona un tipo de documento de la lista</string>
+    <string name="documentos_error_fecha_vacia">Selecciona la fecha de emisión</string>
+    <string name="documentos_error_fecha_futura">La fecha de emisión no puede ser futura</string>
+
+</resources>

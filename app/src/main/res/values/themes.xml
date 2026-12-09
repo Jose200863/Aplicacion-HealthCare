@@ -1,19 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <style
         name="Base.Theme.AplicacionHealthCare"
         parent="Theme.Material3.DayNight.NoActionBar">
 
         <item name="colorPrimary">@color/verde_profundo</item>
-        <item name="colorOnPrimary">@color/blanco_tarjeta</item>
+        <item name="colorOnPrimary">@color/texto_boton</item>
         <item name="colorSecondary">@color/verde_salud</item>
+        <item name="colorOnSecondary">@color/texto_boton</item>
+
+        <item name="colorSurface">@color/blanco_tarjeta</item>
+        <item name="colorOnSurface">@color/navy_texto</item>
+        <item name="colorSurfaceContainer">@color/blanco_tarjeta</item>
+        <item name="colorSurfaceContainerHigh">@color/blanco_tarjeta</item>
+        <item name="colorSurfaceContainerHighest">@color/blanco_tarjeta</item>
+        <item name="colorOnSurfaceVariant">@color/gris_secundario</item>
+        <item name="colorOutline">@color/gris_borde</item>
+        <item name="android:colorBackground">@color/blanco_fondo</item>
+        <item name="colorOnBackground">@color/navy_texto</item>
+        <item name="android:textColorPrimary">@color/navy_texto</item>
+        <item name="android:textColorSecondary">@color/gris_secundario</item>
 
         <item name="android:statusBarColor">@color/blanco_fondo</item>
         <item name="android:windowLightStatusBar">true</item>
 
         <item name="android:navigationBarColor">@color/blanco_tarjeta</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
 
         <item name="android:windowBackground">@color/blanco_fondo</item>
 
@@ -28,7 +41,7 @@
         parent="Widget.MaterialComponents.Button">
 
         <item name="backgroundTint">@color/verde_profundo</item>
-        <item name="android:textColor">@color/blanco_tarjeta</item>
+        <item name="android:textColor">@color/texto_boton</item>
         <item name="android:textAllCaps">false</item>
         <item name="cornerRadius">14dp</item>
 
@@ -39,7 +52,7 @@
         parent="Widget.MaterialComponents.Button">
 
         <item name="backgroundTint">@color/rojo_peligro</item>
-        <item name="android:textColor">@color/blanco_tarjeta</item>
+        <item name="android:textColor">@color/texto_boton</item>
         <item name="android:textAllCaps">false</item>
         <item name="cornerRadius">14dp</item>
 

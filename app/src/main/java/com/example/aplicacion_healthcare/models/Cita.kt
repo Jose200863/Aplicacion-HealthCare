@@ -9,5 +9,8 @@ data class Cita(
     val modalidad: String,
     val notas: String = "",
     val medicoNombre: String = "",
-    val medicoEspecialidad: String = ""
+    val medicoEspecialidad: String = "",
+    val latitud: Double? = null,
+    val longitud: Double? = null,
+    val fotoAdjunta: String = ""
 )

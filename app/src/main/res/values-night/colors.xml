@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="verde_profundo">#0A6E65</color>
+    <color name="verde_salud">#34D399</color>
+    <color name="menta_suave">#143330</color>
+
+    <color name="navy_texto">#F1F5F9</color>
+    <color name="gris_secundario">#94A3B8</color>
+
+    <color name="blanco_fondo">#0F171A</color>
+    <color name="blanco_tarjeta">#182328</color>
+    <color name="gris_borde">#293840</color>
+
+    <!-- Separado de blanco_tarjeta para que botones y FAB conserven texto e íconos blancos -->
+    <color name="texto_boton">#FFFFFF</color>
+    <color name="splash_eslogan">#D7F5EE</color>
+
+    <color name="rosa_suave">#3A1C22</color>
+    <color name="rojo_corazon">#FB7185</color>
+
+    <color name="crema_suave">#382C16</color>
+    <color name="naranja_estrella">#FBBF24</color>
+
+    <color name="celeste_suave">#172B42</color>
+    <color name="azul_ojo">#60A5FA</color>
+
+    <color name="rojo_peligro">#D94646</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+</resources>

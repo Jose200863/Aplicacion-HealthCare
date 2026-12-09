@@ -60,7 +60,7 @@
 
     <string-array name="opciones_modalidad">
         <item>Presencial</item>
-        <item>Videollamada</item>
+        <item>Virtual</item>
     </string-array>
 
 </resources>

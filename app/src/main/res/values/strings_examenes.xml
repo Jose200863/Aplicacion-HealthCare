@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Exámenes: listado -->
+    <string name="examenes_buscar">Buscar examen por nombre o resultado</string>
+    <string name="examenes_filtro_todos">Todos</string>
+    <string name="examenes_filtro_nuevos">Nuevos</string>
+    <string name="examenes_filtro_vistos">Vistos</string>
+    <string name="examenes_estado_nuevo">Nuevo</string>
+    <string name="examenes_estado_visto">Visto</string>
+    <string name="examenes_sin_resultado">Sin resultado registrado</string>
+    <string name="examenes_agregar">Agregar examen</string>
+    <string name="examenes_editar">Editar examen</string>
+    <string name="examenes_eliminar">Eliminar</string>
+    <string name="examenes_cancelar">Cancelar</string>
+    <string name="examenes_volver">Volver</string>
+    <plurals name="examenes_cantidad">
+        <item quantity="one">%1$d examen</item>
+        <item quantity="other">%1$d exámenes</item>
+    </plurals>
+
+    <!-- Exámenes: estados vacíos -->
+    <string name="examenes_vacio">Todavía no tienes exámenes registrados. Agrega uno para comenzar.</string>
+    <string name="examenes_sin_resultados">No se encontraron exámenes con esa búsqueda o filtro.</string>
+
+    <!-- Exámenes: eliminar -->
+    <string name="examenes_eliminar_titulo">Eliminar examen</string>
+    <string name="examenes_eliminar_mensaje">¿Seguro que quieres eliminar \"%1$s\"? Esta acción no se puede deshacer.</string>
+    <string name="examenes_eliminado">Examen eliminado</string>
+
+    <!-- Exámenes: mensajes -->
+    <string name="examenes_guardado">Examen guardado correctamente</string>
+    <string name="examenes_actualizado">Examen actualizado</string>
+    <string name="examenes_error_cargar">No se pudieron cargar los exámenes</string>
+    <string name="examenes_error_eliminar">No fue posible eliminar el examen</string>
+    <string name="examenes_error_guardar">No fue posible guardar el examen</string>
+    <string name="examenes_error_revisar">Revisa los campos marcados</string>
+
+    <!-- Exámenes: formulario -->
+    <string name="examenes_form_titulo_nuevo">Nuevo examen</string>
+    <string name="examenes_form_titulo_editar">Editar examen</string>
+    <string name="examenes_form_nombre">Nombre del examen</string>
+    <string name="examenes_form_fecha">Fecha</string>
+    <string name="examenes_form_hora">Hora (opcional, HH:mm)</string>
+    <string name="examenes_form_resultado">Resultado</string>
+    <string name="examenes_form_es_nuevo">Marcar como examen nuevo</string>
+    <string name="examenes_form_guardar">Guardar examen</string>
+
+    <!-- Exámenes: validaciones -->
+    <string name="examenes_error_nombre_vacio">Escribe el nombre del examen</string>
+    <string name="examenes_error_nombre_corto">El nombre debe tener al menos 3 caracteres</string>
+    <string name="examenes_error_fecha_vacia">Selecciona una fecha</string>
+    <string name="examenes_error_fecha_futura">La fecha del examen no puede ser futura</string>
+    <string name="examenes_error_hora_formato">Usa el formato válido HH:mm (ej. 08:30)</string>
+    <string name="examenes_error_resultado_vacio">Escribe el resultado del examen</string>
+    <string name="examenes_error_resultado_corto">El resultado debe tener al menos 2 caracteres</string>
+
+</resources>

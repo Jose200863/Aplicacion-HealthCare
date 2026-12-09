@@ -13,13 +13,12 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Fila de cabecera: botón volver + espacio -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
+            android:orientation="horizontal">
 
             <ImageButton
                 android:id="@+id/btnAtras"
@@ -103,6 +102,22 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/detalle_medico_agendar" />
+
+        <Button
+            android:id="@+id/btnEditarMedico"
+            style="@style/BotonPrimario"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Editar médico" />
+
+        <Button
+            android:id="@+id/btnEliminarMedico"
+            style="@style/BotonPeligro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Eliminar médico" />
 
     </LinearLayout>
 

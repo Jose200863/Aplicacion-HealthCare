@@ -1,36 +1,40 @@
 package com.example.aplicacion_healthcare
 
-import android.content.Intent
+import com.example.aplicacion_healthcare.fragments.InicioFragment
+import com.example.aplicacion_healthcare.fragments.MedicosFragment
 import android.os.Bundle
 import android.view.View
-import android.widget.EditText
-import android.widget.ListView
-import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.aplicacion_healthcare.adapters.MedicoAdapter
-import com.example.aplicacion_healthcare.data.CitasRepository
-import com.example.aplicacion_healthcare.data.MedicosRepository
+import androidx.fragment.app.Fragment
+import com.example.aplicacion_healthcare.fragments.MiSaludFragment
+import com.example.aplicacion_healthcare.fragments.CitasFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var tvSaludo: TextView
-    private lateinit var tvUsuario: TextView
-    private lateinit var etBuscar: EditText
-    private lateinit var tvProxHora: TextView
-    private lateinit var tvProxMedico: TextView
-    private lateinit var btnVerDetalle: MaterialButton
-    private lateinit var tvVerTodas: TextView
-    private lateinit var lvRecientes: ListView
-    private lateinit var tvSinRecientes: TextView
-    private lateinit var fabAgendar: FloatingActionButton
+    companion object {
+        // Clave para pedirle a Médicos que filtre por una especialidad
+        const val RESULTADO_FILTRO_MEDICOS = "filtro_medicos"
+        const val CLAVE_ESPECIALIDAD = "especialidad"
+
+        private const val TAG_INICIO = "tab_inicio"
+        private const val TAG_MEDICOS = "tab_medicos"
+        private const val TAG_CITAS = "tab_citas"
+        private const val TAG_MI_SALUD = "tab_mi_salud"
+    }
+
     private lateinit var barraInferior: BottomNavigationView
 
-    private var proximaCitaId: Int? = null
+    private val tags = mapOf(
+        R.id.nav_inicio to TAG_INICIO,
+        R.id.nav_medicos to TAG_MEDICOS,
+        R.id.nav_citas to TAG_CITAS,
+        R.id.nav_mi_salud to TAG_MI_SALUD
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,244 +55,75 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        tvSaludo = findViewById(R.id.tvSaludo)
-        tvUsuario = findViewById(R.id.tvUsuario)
-        etBuscar = findViewById(R.id.etBuscar)
-        tvProxHora = findViewById(R.id.tvProxHora)
-        tvProxMedico = findViewById(R.id.tvProxMedico)
-        btnVerDetalle = findViewById(R.id.btnVerDetalle)
-        tvVerTodas = findViewById(R.id.tvVerTodas)
-        lvRecientes = findViewById(R.id.lvRecientes)
-        tvSinRecientes = findViewById(R.id.tvSinRecientes)
-        fabAgendar = findViewById(R.id.fabAgendar)
         barraInferior = findViewById(R.id.barraInferior)
 
-        configurarBusqueda()
-        configurarEspecialidades()
-        configurarAccesos()
+        if (savedInstanceState == null) {
+            crearFragments()
+        }
+
         configurarBarraInferior()
+        configurarBotonAtras()
     }
 
-    override fun onResume() {
-        super.onResume()
-        cargarProximaCita()
-        cargarMedicosRecientes()
+    private fun crearFragments() {
+        val medicos = MedicosFragment()
+        val citas = CitasFragment()
+        val miSalud = MiSaludFragment()
 
-        barraInferior.menu.findItem(
-            R.id.nav_inicio
-        ).isChecked = true
-    }
-
-    private fun configurarBusqueda() {
-        etBuscar.setOnClickListener {
-            abrirListaMedicos()
-        }
-    }
-
-    private fun configurarEspecialidades() {
-
-        findViewById<View>(R.id.catMedicina)
-            .setOnClickListener {
-                abrirListaMedicos(
-                    getString(R.string.especialidad_medicina)
-                )
-            }
-
-        findViewById<View>(R.id.catCardiologia)
-            .setOnClickListener {
-                abrirListaMedicos(
-                    getString(R.string.especialidad_cardiologia)
-                )
-            }
-
-        findViewById<View>(R.id.catDermatologia)
-            .setOnClickListener {
-                abrirListaMedicos(
-                    getString(R.string.especialidad_dermatologia)
-                )
-            }
-
-        findViewById<View>(R.id.catOftalmologia)
-            .setOnClickListener {
-                abrirListaMedicos(
-                    getString(R.string.especialidad_oftalmologia)
-                )
-            }
-    }
-
-    private fun configurarAccesos() {
-
-        tvVerTodas.setOnClickListener {
-            abrirListaMedicos()
-        }
-
-        btnVerDetalle.setOnClickListener {
-            val id = proximaCitaId ?: return@setOnClickListener
-
-            val intent = Intent(
-                this,
-                DetalleCitaActivity::class.java
-            )
-            intent.putExtra("cita_id", id)
-            startActivity(intent)
-        }
-
-        fabAgendar.setOnClickListener {
-            abrirListaMedicos()
-        }
+        supportFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .add(R.id.fragmentContainer, InicioFragment(), TAG_INICIO)
+            .add(R.id.fragmentContainer, medicos, TAG_MEDICOS).hide(medicos)
+            .add(R.id.fragmentContainer, citas, TAG_CITAS).hide(citas)
+            .add(R.id.fragmentContainer, miSalud, TAG_MI_SALUD).hide(miSalud)
+            .commitNow()
     }
 
     private fun configurarBarraInferior() {
-
         barraInferior.setOnItemSelectedListener { item ->
-
-            when (item.itemId) {
-
-                R.id.nav_inicio -> true
-
-                R.id.nav_medicos -> {
-                    abrirListaMedicos()
-                    true
-                }
-
-                R.id.nav_citas -> {
-                    startActivity(
-                        Intent(
-                            this,
-                            MisCitasActivity::class.java
-                        )
-                    )
-                    true
-                }
-
-                else -> false
-            }
+            mostrarPestana(item.itemId)
+            true
         }
     }
 
-    private fun abrirListaMedicos(
-        especialidad: String? = null
-    ) {
+    private fun mostrarPestana(itemId: Int) {
+        val tagDestino = tags[itemId] ?: return
 
-        val intent = Intent(
-            this,
-            MedicosActivity::class.java
+        val transaccion = supportFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+
+        tags.values.forEach { tag ->
+            val fragment: Fragment = supportFragmentManager.findFragmentByTag(tag)
+                ?: return@forEach
+
+            if (tag == tagDestino) transaccion.show(fragment) else transaccion.hide(fragment)
+        }
+
+        transaccion.commit()
+    }
+
+    private fun configurarBotonAtras() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (barraInferior.selectedItemId != R.id.nav_inicio) {
+                    barraInferior.selectedItemId = R.id.nav_inicio
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+    }
+
+    fun irAPestana(itemId: Int) {
+        barraInferior.selectedItemId = itemId
+    }
+
+    fun abrirMedicos(especialidad: String? = null) {
+        supportFragmentManager.setFragmentResult(
+            RESULTADO_FILTRO_MEDICOS,
+            bundleOf(CLAVE_ESPECIALIDAD to especialidad)
         )
-
-        if (!especialidad.isNullOrBlank()) {
-            intent.putExtra(
-                "especialidad",
-                especialidad
-            )
-        }
-
-        startActivity(intent)
-    }
-
-    private fun cargarProximaCita() {
-
-        try {
-
-            val cita = CitasRepository(this).obtenerProxima()
-
-            if (cita == null) {
-
-                proximaCitaId = null
-
-                tvProxHora.setText(
-                    R.string.sin_citas_proximas
-                )
-
-                tvProxMedico.setText(
-                    R.string.agenda_tu_primera_cita
-                )
-
-                btnVerDetalle.visibility = View.GONE
-
-            } else {
-
-                proximaCitaId = cita.id
-
-                tvProxHora.text = getString(
-                    R.string.proxima_fecha_hora,
-                    cita.fecha,
-                    cita.hora
-                )
-
-                tvProxMedico.text = cita.medicoNombre.ifBlank { "Médico #${cita.medicoId}" }
-
-                btnVerDetalle.visibility = View.VISIBLE
-            }
-
-        } catch (e: Exception) {
-
-            proximaCitaId = null
-
-            tvProxHora.setText(
-                R.string.no_se_pudo_cargar_cita
-            )
-
-            tvProxMedico.setText(
-                R.string.intenta_de_nuevo
-            )
-
-            btnVerDetalle.visibility = View.GONE
-        }
-    }
-
-    private fun cargarMedicosRecientes() {
-
-        try {
-
-            val medicos = MedicosRepository(this)
-                .obtenerRecientes()
-
-            if (medicos.isEmpty()) {
-
-                lvRecientes.visibility = View.GONE
-                tvSinRecientes.visibility = View.VISIBLE
-
-                tvSinRecientes.setText(
-                    R.string.sin_medicos_recientes
-                )
-
-            } else {
-
-                tvSinRecientes.visibility = View.GONE
-                lvRecientes.visibility = View.VISIBLE
-
-                lvRecientes.adapter = MedicoAdapter(
-                    this,
-                    medicos
-                )
-
-                lvRecientes.setOnItemClickListener {
-                        _, _, position, _ ->
-
-                    val medico = medicos[position]
-
-                    val intent = Intent(
-                        this,
-                        DetalleMedicoActivity::class.java
-                    )
-
-                    intent.putExtra(
-                        "medico_id",
-                        medico.id
-                    )
-
-                    startActivity(intent)
-                }
-            }
-
-        } catch (e: Exception) {
-
-            lvRecientes.visibility = View.GONE
-            tvSinRecientes.visibility = View.VISIBLE
-
-            tvSinRecientes.setText(
-                R.string.no_se_pudieron_cargar_medicos
-            )
-        }
+        irAPestana(R.id.nav_medicos)
     }
 }

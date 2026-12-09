@@ -12,10 +12,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.aplicacion_healthcare.data.CitasRepository
 import com.example.aplicacion_healthcare.models.Cita
+import com.example.aplicacion_healthcare.utils.FotoCita
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import android.widget.ImageView
+import android.widget.TextView
 
 // Pantalla formulario: crear o editar una cita.
 // Si llega "cita_id" por Intent es modo edición; si no, es modo creación.
@@ -27,10 +30,35 @@ class FormularioCitaActivity : AppCompatActivity() {
     private lateinit var spModalidad: Spinner
     private lateinit var etNotas: EditText
     private lateinit var btnGuardar: Button
+    private lateinit var ivFotoCita: ImageView
+    private lateinit var tvEstadoFoto: TextView
+    private lateinit var btnTomarFoto: Button
 
     private var citaId: Int = -1
     private var medicoId: Int = -1
     private var fechaParaGuardar: String = ""
+
+    private var fotoOriginal = ""
+    private var fotoActual = ""
+    private var guardado = false
+
+    private val camara = CamaraHelper(this) { foto ->
+        if (foto != null) {
+            try {
+                val nuevaFoto = FotoCita.guardar(this, foto)
+                if (fotoActual.isNotBlank() && fotoActual != fotoOriginal) {
+                    FotoCita.eliminar(this, fotoActual)
+                }
+                fotoActual = nuevaFoto
+                mostrarFoto()
+                tvEstadoFoto.setText(R.string.foto_exito)
+            } catch (_: Exception) {
+                Toast.makeText(this, R.string.formulario_cita_error, Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            tvEstadoFoto.setText(R.string.foto_cancelada)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,11 +79,32 @@ class FormularioCitaActivity : AppCompatActivity() {
             cargarCita()
         }
 
+        if (savedInstanceState != null) {
+            fotoOriginal = savedInstanceState.getString(CLAVE_FOTO_ORIGINAL).orEmpty()
+            fotoActual = savedInstanceState.getString(CLAVE_FOTO_ACTUAL).orEmpty()
+            mostrarFoto()
+        }
+
         etFecha.setOnClickListener { mostrarSelectorFecha() }
+
+        btnTomarFoto.setOnClickListener { camara.solicitarFoto() }
 
         btnGuardar.setOnClickListener {
             guardarCita()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(CLAVE_FOTO_ORIGINAL, fotoOriginal)
+        outState.putString(CLAVE_FOTO_ACTUAL, fotoActual)
+    }
+
+    override fun onDestroy() {
+        if (isFinishing && !guardado && fotoActual.isNotBlank() && fotoActual != fotoOriginal) {
+            FotoCita.eliminar(this, fotoActual)
+        }
+        super.onDestroy()
     }
 
     private fun enlazarVistas() {
@@ -65,6 +114,9 @@ class FormularioCitaActivity : AppCompatActivity() {
         spModalidad = findViewById(R.id.spModalidad)
         etNotas = findViewById(R.id.etNotas)
         btnGuardar = findViewById(R.id.btnGuardar)
+        ivFotoCita = findViewById(R.id.ivFotoCita)
+        tvEstadoFoto = findViewById(R.id.tvEstadoFoto)
+        btnTomarFoto = findViewById(R.id.btnTomarFoto)
     }
 
     private fun cargarCita() {
@@ -75,12 +127,19 @@ class FormularioCitaActivity : AppCompatActivity() {
             fechaParaGuardar = cita.fecha
             val fechaGuardada = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(cita.fecha)
             if (fechaGuardada != null) {
-                etFecha.setText(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(fechaGuardada))
+                etFecha.setText(
+                    SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(
+                        fechaGuardada
+                    )
+                )
             }
             etHora.setText(cita.hora)
             etMotivo.setText(cita.motivo)
             seleccionarModalidad(cita.modalidad)
             etNotas.setText(cita.notas)
+            fotoOriginal = cita.fotoAdjunta
+            fotoActual = cita.fotoAdjunta
+            mostrarFoto()
 
         } catch (e: Exception) {
             Toast.makeText(this, R.string.formulario_cita_error, Toast.LENGTH_SHORT).show()
@@ -106,7 +165,8 @@ class FormularioCitaActivity : AppCompatActivity() {
 
         val hoyIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
         if (fechaParaGuardar < hoyIso) {
-            Toast.makeText(this, "Ingresa una fecha válida de hoy en adelante", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Ingresa una fecha válida de hoy en adelante", Toast.LENGTH_SHORT)
+                .show()
             return
         }
 
@@ -130,13 +190,20 @@ class FormularioCitaActivity : AppCompatActivity() {
                 hora = hora,
                 motivo = motivo,
                 modalidad = modalidad,
-                notas = notas
+                notas = notas,
+                fotoAdjunta = fotoActual
             )
 
-            if (citaId != -1) {
+            val filas = if (citaId != -1) {
                 repo.actualizar(cita)
             } else {
-                repo.insertar(cita)
+                if (repo.insertar(cita) > 0) 1 else 0
+            }
+            if (filas <= 0) throw IllegalStateException("No se pudo guardar la cita")
+
+            guardado = true
+            if (fotoOriginal.isNotBlank() && fotoOriginal != fotoActual) {
+                FotoCita.eliminar(this, fotoOriginal)
             }
 
             Toast.makeText(this, R.string.formulario_cita_guardada, Toast.LENGTH_SHORT).show()
@@ -145,6 +212,11 @@ class FormularioCitaActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, R.string.formulario_cita_error, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun mostrarFoto() {
+        val visible = FotoCita.mostrar(this, ivFotoCita, fotoActual)
+        tvEstadoFoto.setText(if (visible) R.string.foto_exito else R.string.foto_sin_adjuntar)
     }
 
     private fun mostrarSelectorFecha() {
@@ -162,7 +234,15 @@ class FormularioCitaActivity : AppCompatActivity() {
         DatePickerDialog(
             this,
             { _, anio, mes, dia ->
-                etFecha.setText(String.format(Locale.getDefault(), "%02d/%02d/%04d", dia, mes + 1, anio))
+                etFecha.setText(
+                    String.format(
+                        Locale.getDefault(),
+                        "%02d/%02d/%04d",
+                        dia,
+                        mes + 1,
+                        anio
+                    )
+                )
                 fechaParaGuardar = String.format(Locale.US, "%04d-%02d-%02d", anio, mes + 1, dia)
             },
             calendarioInicial.get(Calendar.YEAR),
@@ -193,6 +273,11 @@ class FormularioCitaActivity : AppCompatActivity() {
         if (posicion >= 0) {
             spModalidad.setSelection(posicion)
         }
+    }
+
+    companion object {
+        private const val CLAVE_FOTO_ORIGINAL = "foto_cita_original"
+        private const val CLAVE_FOTO_ACTUAL = "foto_cita_actual"
     }
 
 }
