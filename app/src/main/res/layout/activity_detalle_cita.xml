@@ -106,6 +106,15 @@
                     android:textColor="@color/gris_secundario"
                     android:textSize="14sp" />
 
+                <ImageView
+                    android:id="@+id/ivFotoCitaDetalle"
+                    android:layout_width="match_parent"
+                    android:layout_height="190dp"
+                    android:layout_marginTop="12dp"
+                    android:contentDescription="Foto adjunta a la cita"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/tvUbicacionCita"
                     android:layout_width="match_parent"

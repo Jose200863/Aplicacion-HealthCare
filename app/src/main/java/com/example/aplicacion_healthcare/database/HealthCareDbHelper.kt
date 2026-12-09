@@ -14,7 +14,7 @@ class HealthCareDbHelper(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "HealthCarePlus.db"
-        const val DATABASE_VERSION = 8
+        const val DATABASE_VERSION = 9
         const val PACIENTE_ID_DEFAULT = 1
 
 
@@ -63,6 +63,7 @@ class HealthCareDbHelper(context: Context) :
         const val COL_CITA_NOTAS = "notas"
         const val COL_CITA_LATITUD = "latitud"
         const val COL_CITA_LONGITUD = "longitud"
+        const val COL_CITA_FOTO = "foto_adjunto"
 
 
         const val TABLE_MEDICAMENTO = "medicamentos"
@@ -185,6 +186,7 @@ class HealthCareDbHelper(context: Context) :
                 $COL_CITA_NOTAS TEXT NOT NULL DEFAULT '',
                 $COL_CITA_LATITUD REAL,
                 $COL_CITA_LONGITUD REAL,
+                $COL_CITA_FOTO TEXT NOT NULL DEFAULT '',
                 FOREIGN KEY ($COL_CITA_PACIENTE_ID)
                 REFERENCES $TABLE_PACIENTE ($COL_PACIENTE_ID) ON DELETE CASCADE,
                 FOREIGN KEY ($COL_CITA_MEDICO_ID)
@@ -434,6 +436,15 @@ class HealthCareDbHelper(context: Context) :
             db.execSQL(
                 "UPDATE $TABLE_DOCUMENTO SET $COL_DOCUMENTO_TIPO = 'Resultado' " +
                     "WHERE $COL_DOCUMENTO_TITULO = 'Resultado de hemograma' AND $COL_DOCUMENTO_TIPO = 'Otro'"
+            )
+        }
+
+        if (oldVersion < 9) {
+            agregarColumnaSiFalta(
+                db,
+                TABLE_CITA,
+                COL_CITA_FOTO,
+                "TEXT NOT NULL DEFAULT ''"
             )
         }
     }

@@ -96,6 +96,7 @@ class CitasRepository(context: Context) {
             put(HealthCareDbHelper.COL_CITA_NOTAS, cita.notas)
             cita.latitud?.let { put(HealthCareDbHelper.COL_CITA_LATITUD, it) }
             cita.longitud?.let { put(HealthCareDbHelper.COL_CITA_LONGITUD, it) }
+            put(HealthCareDbHelper.COL_CITA_FOTO, cita.fotoAdjunta)
         }
 
         return db.insert(
@@ -118,6 +119,7 @@ class CitasRepository(context: Context) {
             put(HealthCareDbHelper.COL_CITA_NOTAS, cita.notas)
             cita.latitud?.let { put(HealthCareDbHelper.COL_CITA_LATITUD, it) }
             cita.longitud?.let { put(HealthCareDbHelper.COL_CITA_LONGITUD, it) }
+            put(HealthCareDbHelper.COL_CITA_FOTO, cita.fotoAdjunta)
         }
 
         return db.update(
@@ -167,7 +169,8 @@ class CitasRepository(context: Context) {
             medicoNombre = getColString("medico_nombre"),
             medicoEspecialidad = getColString("medico_especialidad"),
             latitud = getColDouble(it, HealthCareDbHelper.COL_CITA_LATITUD),
-            longitud = getColDouble(it, HealthCareDbHelper.COL_CITA_LONGITUD)
+            longitud = getColDouble(it, HealthCareDbHelper.COL_CITA_LONGITUD),
+            fotoAdjunta = getColString(HealthCareDbHelper.COL_CITA_FOTO)
         )
     }
 

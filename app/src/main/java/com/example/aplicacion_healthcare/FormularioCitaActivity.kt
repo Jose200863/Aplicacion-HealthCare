@@ -12,11 +12,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.aplicacion_healthcare.data.CitasRepository
 import com.example.aplicacion_healthcare.models.Cita
+import com.example.aplicacion_healthcare.utils.FotoCita
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import android.graphics.Bitmap
 import android.widget.ImageView
 import android.widget.TextView
 
@@ -38,14 +38,23 @@ class FormularioCitaActivity : AppCompatActivity() {
     private var medicoId: Int = -1
     private var fechaParaGuardar: String = ""
 
-    // La foto de apoyo se guarda solo en memoria mientras el formulario está abierto.
-    private var fotoAdjunta: Bitmap? = null
+    private var fotoOriginal = ""
+    private var fotoActual = ""
+    private var guardado = false
 
     private val camara = CamaraHelper(this) { foto ->
         if (foto != null) {
-            fotoAdjunta = foto
-            ivFotoCita.setImageBitmap(foto)
-            tvEstadoFoto.setText(R.string.foto_exito)
+            try {
+                val nuevaFoto = FotoCita.guardar(this, foto)
+                if (fotoActual.isNotBlank() && fotoActual != fotoOriginal) {
+                    FotoCita.eliminar(this, fotoActual)
+                }
+                fotoActual = nuevaFoto
+                mostrarFoto()
+                tvEstadoFoto.setText(R.string.foto_exito)
+            } catch (_: Exception) {
+                Toast.makeText(this, R.string.formulario_cita_error, Toast.LENGTH_SHORT).show()
+            }
         } else {
             tvEstadoFoto.setText(R.string.foto_cancelada)
         }
@@ -70,6 +79,12 @@ class FormularioCitaActivity : AppCompatActivity() {
             cargarCita()
         }
 
+        if (savedInstanceState != null) {
+            fotoOriginal = savedInstanceState.getString(CLAVE_FOTO_ORIGINAL).orEmpty()
+            fotoActual = savedInstanceState.getString(CLAVE_FOTO_ACTUAL).orEmpty()
+            mostrarFoto()
+        }
+
         etFecha.setOnClickListener { mostrarSelectorFecha() }
 
         btnTomarFoto.setOnClickListener { camara.solicitarFoto() }
@@ -77,6 +92,19 @@ class FormularioCitaActivity : AppCompatActivity() {
         btnGuardar.setOnClickListener {
             guardarCita()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(CLAVE_FOTO_ORIGINAL, fotoOriginal)
+        outState.putString(CLAVE_FOTO_ACTUAL, fotoActual)
+    }
+
+    override fun onDestroy() {
+        if (isFinishing && !guardado && fotoActual.isNotBlank() && fotoActual != fotoOriginal) {
+            FotoCita.eliminar(this, fotoActual)
+        }
+        super.onDestroy()
     }
 
     private fun enlazarVistas() {
@@ -109,6 +137,9 @@ class FormularioCitaActivity : AppCompatActivity() {
             etMotivo.setText(cita.motivo)
             seleccionarModalidad(cita.modalidad)
             etNotas.setText(cita.notas)
+            fotoOriginal = cita.fotoAdjunta
+            fotoActual = cita.fotoAdjunta
+            mostrarFoto()
 
         } catch (e: Exception) {
             Toast.makeText(this, R.string.formulario_cita_error, Toast.LENGTH_SHORT).show()
@@ -159,13 +190,20 @@ class FormularioCitaActivity : AppCompatActivity() {
                 hora = hora,
                 motivo = motivo,
                 modalidad = modalidad,
-                notas = notas
+                notas = notas,
+                fotoAdjunta = fotoActual
             )
 
-            if (citaId != -1) {
+            val filas = if (citaId != -1) {
                 repo.actualizar(cita)
             } else {
-                repo.insertar(cita)
+                if (repo.insertar(cita) > 0) 1 else 0
+            }
+            if (filas <= 0) throw IllegalStateException("No se pudo guardar la cita")
+
+            guardado = true
+            if (fotoOriginal.isNotBlank() && fotoOriginal != fotoActual) {
+                FotoCita.eliminar(this, fotoOriginal)
             }
 
             Toast.makeText(this, R.string.formulario_cita_guardada, Toast.LENGTH_SHORT).show()
@@ -174,6 +212,11 @@ class FormularioCitaActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, R.string.formulario_cita_error, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun mostrarFoto() {
+        val visible = FotoCita.mostrar(this, ivFotoCita, fotoActual)
+        tvEstadoFoto.setText(if (visible) R.string.foto_exito else R.string.foto_sin_adjuntar)
     }
 
     private fun mostrarSelectorFecha() {
@@ -230,6 +273,11 @@ class FormularioCitaActivity : AppCompatActivity() {
         if (posicion >= 0) {
             spModalidad.setSelection(posicion)
         }
+    }
+
+    companion object {
+        private const val CLAVE_FOTO_ORIGINAL = "foto_cita_original"
+        private const val CLAVE_FOTO_ACTUAL = "foto_cita_actual"
     }
 
 }

@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.aplicacion_healthcare.data.CitasRepository
 import com.example.aplicacion_healthcare.models.Cita
+import com.example.aplicacion_healthcare.utils.FotoCita
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -140,6 +141,8 @@ class DetalleCitaActivity : AppCompatActivity() {
             getString(R.string.detalle_cita_notas, cita.notas)
         }
         tvUbicacion.text = if (cita.latitud != null && cita.longitud != null) "Ubicación: ${cita.latitud}, ${cita.longitud}" else "Ubicación aún no guardada"
+        val imagen = findViewById<android.widget.ImageView>(R.id.ivFotoCitaDetalle)
+        imagen.visibility = if (FotoCita.mostrar(this, imagen, cita.fotoAdjunta)) View.VISIBLE else View.GONE
     }
 
     private fun solicitarUbicacion() {
@@ -214,9 +217,13 @@ class DetalleCitaActivity : AppCompatActivity() {
     private fun eliminarCita() {
 
         try {
-            val filas = CitasRepository(this).eliminar(citaId)
+            val repo = CitasRepository(this)
+            val foto = repo.obtenerPorId(citaId)?.fotoAdjunta.orEmpty()
+            val filas = repo.eliminar(citaId)
+            repo.cerrar()
 
             if (filas > 0) {
+                FotoCita.eliminar(this, foto)
                 Toast.makeText(this, R.string.detalle_cita_eliminada, Toast.LENGTH_SHORT).show()
 
                 val intentMisCitas = Intent(this, MisCitasActivity::class.java)

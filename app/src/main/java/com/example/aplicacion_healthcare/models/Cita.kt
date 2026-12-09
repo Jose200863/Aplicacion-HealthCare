@@ -11,5 +11,6 @@ data class Cita(
     val medicoNombre: String = "",
     val medicoEspecialidad: String = "",
     val latitud: Double? = null,
-    val longitud: Double? = null
+    val longitud: Double? = null,
+    val fotoAdjunta: String = ""
 )
